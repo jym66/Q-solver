@@ -4224,19 +4224,6 @@
       "text"
     ]
   },
-  "kimi-k2": {
-    "provider": "moonshotai",
-    "name": "MoonshotAI: Kimi K2 0711",
-    "description": "Kimi K2 Instruct is a large-scale Mixture-of-Experts (MoE) language model developed by Moonshot AI, featuring 1 trillion total parameters with 32 billion active per forward pass. It is optimized for...",
-    "supports_image": false,
-    "context_length": 131072,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "dolphin-mistral-24b-venice-edition": {
     "provider": "cognitivecomputations",
     "name": "Venice: Uncensored",
