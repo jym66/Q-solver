@@ -2256,20 +2256,6 @@
       "text"
     ]
   },
-  "nemotron-3.5-content-safety": {
-    "provider": "nvidia",
-    "name": "NVIDIA: Nemotron 3.5 Content Safety",
-    "description": "NVIDIA Nemotron 3.5 Content Safety is a compact 4B-parameter multimodal guardrail model from NVIDIA, fine-tuned from Google Gemma-3-4B. It moderates both inputs to and responses from LLMs and VLMs, accepting...",
-    "supports_image": true,
-    "context_length": 131072,
-    "inputs": [
-      "text",
-      "image"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "nemotron-3-ultra-550b-a55b": {
     "provider": "nvidia",
     "name": "NVIDIA: Nemotron 3 Ultra (free)",
