@@ -1,4 +1,45 @@
 {
+  "glm-5.4": {
+    "provider": "z-ai",
+    "name": "Z.ai: GLM 5.4",
+    "description": "GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transformer architecture with enhanced reasoning and generalized coding capabilities.",
+    "supports_image": true,
+    "context_length": 1048576,
+    "inputs": [
+      "text",
+      "image",
+      "video"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "ergo-1.0": {
+    "provider": "amazon",
+    "name": "Amazon Ergo",
+    "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
+    "supports_image": false,
+    "context_length": 1048576,
+    "inputs": [
+      "text"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "toolcall": {
+    "provider": "scaledown",
+    "name": "ScaleDown: Toolcall (free)",
+    "description": "Toolcall is a Constrained Decoding Model (CDM) from ScaleDown. ScaleDown Toolcall is constrained to the tools you supply, so it never generates text or content: it only returns the tool...",
+    "supports_image": false,
+    "context_length": 1000000,
+    "inputs": [
+      "text"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
   "gemini-hydrogen-latest": {
     "provider": "~google",
     "name": "Google: Gemini Hydrogen Latest",
@@ -298,20 +339,6 @@
       "text"
     ]
   },
-  "ling-3.2-flash": {
-    "provider": "inclusionai",
-    "name": "inclusionAI: Ling 3.2 Flash",
-    "description": "Ling 3.2 Flash is a hybrid reasoning model from inclusionAI that accepts text and image input, with a 1M-token context window and up to 200 images per request. Thinking can...",
-    "supports_image": true,
-    "context_length": 1048576,
-    "inputs": [
-      "text",
-      "image"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "gemini-4-hydrogen": {
     "provider": "google",
     "name": "Google: Gemini 4 Hydrogen (batch)",
@@ -533,7 +560,7 @@
   },
   "particle-1": {
     "provider": "particle-ai",
-    "name": "Particle AI: Particle-1 (free)",
+    "name": "Particle AI: Particle-1",
     "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
     "supports_image": true,
     "context_length": 1048576,
@@ -1620,10 +1647,12 @@
     "provider": "~z-ai",
     "name": "Z.ai: GLM Latest",
     "description": "This model always redirects to the latest GLM model from Z.ai.",
-    "supports_image": false,
+    "supports_image": true,
     "context_length": 1048576,
     "inputs": [
-      "text"
+      "text",
+      "image",
+      "video"
     ],
     "outputs": [
       "text"
@@ -3381,7 +3410,7 @@
     "name": "Z.ai: GLM 4.7",
     "description": "GLM-4.7 is Z.ai’s latest flagship model, featuring upgrades in two key areas: enhanced programming capabilities and more stable multi-step reasoning/execution. It demonstrates significant improvements in executing complex agent tasks while...",
     "supports_image": false,
-    "context_length": 204800,
+    "context_length": 202752,
     "inputs": [
       "text"
     ],
@@ -3944,19 +3973,6 @@
       "text"
     ]
   },
-  "kimi-k2-0905": {
-    "provider": "moonshotai",
-    "name": "MoonshotAI: Kimi K2 0905",
-    "description": "Kimi K2 0905 is the September update of [Kimi K2 0711](moonshotai/kimi-k2). It is a large-scale Mixture-of-Experts (MoE) language model developed by Moonshot AI, featuring 1 trillion total parameters with 32...",
-    "supports_image": false,
-    "context_length": 262144,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "hermes-4-405b": {
     "provider": "nousresearch",
     "name": "Nous: Hermes 4 405B",
@@ -4384,21 +4400,6 @@
       "text"
     ]
   },
-  "o4-mini": {
-    "provider": "openai",
-    "name": "OpenAI: o4 Mini (batch)",
-    "description": "OpenAI o4-mini is a compact reasoning model in the o-series, optimized for fast, cost-efficient performance while retaining strong multimodal and agentic capabilities. It supports tool use and demonstrates competitive reasoning...",
-    "supports_image": true,
-    "context_length": 200000,
-    "inputs": [
-      "image",
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "gpt-4.1": {
     "provider": "openai",
     "name": "OpenAI: GPT-4.1 (batch)",
@@ -4431,7 +4432,7 @@
   },
   "gpt-4.1-nano": {
     "provider": "openai",
-    "name": "OpenAI: GPT-4.1 Nano (batch)",
+    "name": "OpenAI: GPT-4.1 Nano",
     "description": "For tasks that demand low latency, GPT‑4.1 nano is the fastest and cheapest model in the GPT-4.1 series. It delivers exceptional performance at a small size with its 1 million...",
     "supports_image": true,
     "context_length": 1047576,
@@ -4670,20 +4671,6 @@
     "context_length": 1000000,
     "inputs": [
       "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "o3-mini": {
-    "provider": "openai",
-    "name": "OpenAI: o3 Mini (batch)",
-    "description": "OpenAI o3-mini is a cost-efficient language model optimized for STEM reasoning tasks, particularly excelling in science, mathematics, and coding. This model supports the `reasoning_effort` parameter, which can be set to...",
-    "supports_image": false,
-    "context_length": 200000,
-    "inputs": [
-      "text",
-      "file"
     ],
     "outputs": [
       "text"
@@ -5078,20 +5065,6 @@
     "inputs": [
       "text",
       "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "gpt-4-turbo": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-4 Turbo (batch)",
-    "description": "The latest GPT-4 Turbo model with vision capabilities. Vision requests can now use JSON mode and function calling.\n\nTraining data: up to December 2023.",
-    "supports_image": true,
-    "context_length": 128000,
-    "inputs": [
-      "text",
-      "image"
     ],
     "outputs": [
       "text"
