@@ -1,4 +1,45 @@
 {
+  "minimax-m4": {
+    "provider": "minimax",
+    "name": "MiniMax: MiniMax M4",
+    "description": "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total parameters. It is suited for demanding agentic workloads, including complex software engineering, long-horizon...",
+    "supports_image": true,
+    "context_length": 1000000,
+    "inputs": [
+      "text",
+      "image",
+      "video"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "flint-latest": {
+    "provider": "~recursive",
+    "name": "Recursive: Flint Latest (free)",
+    "description": "This model always redirects to the latest model in the Flint family.",
+    "supports_image": false,
+    "context_length": 262144,
+    "inputs": [
+      "text"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "flint-v1.1": {
+    "provider": "recursive",
+    "name": "Recursive: Flint 1.1 (free)",
+    "description": "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and...",
+    "supports_image": false,
+    "context_length": 262144,
+    "inputs": [
+      "text"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
   "glm-5.4": {
     "provider": "z-ai",
     "name": "Z.ai: GLM 5.4",
@@ -111,7 +152,7 @@
     "name": "StepFun: Step 5",
     "description": "Step 5 is StepFun’s latest flagship model for agentic work, built on a sparse Mixture-of-Experts (MoE) architecture with 27B active and 600B total parameters. Compared with Step 5 Preview, it...",
     "supports_image": true,
-    "context_length": 1000000,
+    "context_length": 1048576,
     "inputs": [
       "text",
       "image",
@@ -151,8 +192,8 @@
   },
   "solar-mini-4-5": {
     "provider": "upstage",
-    "name": "Upstage: Solar Mini 4.5 (Preview)",
-    "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
+    "name": "Upstage: Solar Mini 4.5",
+    "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 34B total and 3B active parameters and a 524K context window. It is a step...",
     "supports_image": false,
     "context_length": 524288,
     "inputs": [
@@ -560,7 +601,7 @@
   },
   "particle-1": {
     "provider": "particle-ai",
-    "name": "Particle AI: Particle-1",
+    "name": "Particle AI: Particle-1 (free)",
     "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
     "supports_image": true,
     "context_length": 1048576,
@@ -617,19 +658,6 @@
       "text"
     ]
   },
-  "flint-v1.0": {
-    "provider": "recursive",
-    "name": "Recursive: Flint (free)",
-    "description": "Flint is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 40B total, built by Recursive's autoresearch system Eureka Machine for coding agents. It is suited...",
-    "supports_image": false,
-    "context_length": 262144,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "minimax-m3.1-flash": {
     "provider": "minimax",
     "name": "MiniMax: MiniMax M3.1 Flash",
@@ -647,7 +675,7 @@
   },
   "deepseek-v4.1-flash-1017": {
     "provider": "deepseek",
-    "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
+    "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
     "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
     "supports_image": true,
     "context_length": 1048576,
@@ -819,21 +847,6 @@
       "video",
       "file",
       "audio"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "step-5-preview": {
-    "provider": "stepfun",
-    "name": "StepFun: Step 5 Preview",
-    "description": "Step 5 Preview is StepFun's flagship model for agentic work, built on a sparse Mixture-of-Experts architecture (27B active / 600B total parameters). It performs strongly in software engineering and professional...",
-    "supports_image": true,
-    "context_length": 262144,
-    "inputs": [
-      "text",
-      "image",
-      "video"
     ],
     "outputs": [
       "text"
@@ -1018,19 +1031,6 @@
     "description": "Aion 3.5 is a multi-model roleplaying and storytelling system from AionLabs, built on the GLM family of models. It uses a collaborative generation process in which multiple specialized models each...",
     "supports_image": false,
     "context_length": 262144,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "solar-mini4": {
-    "provider": "upstage",
-    "name": "Upstage: Solar Mini 4",
-    "description": "Solar Mini 4 is Upstage's compact, cost-efficient language model, a 35B-parameter mixture-of-experts with 3B active parameters and a 524K context window. It is built for agentic use cases where response...",
-    "supports_image": false,
-    "context_length": 524288,
     "inputs": [
       "text"
     ],
@@ -1250,7 +1250,7 @@
   },
   "deepseek-flash-latest": {
     "provider": "~deepseek",
-    "name": "DeepSeek: DeepSeek Flash Latest",
+    "name": "DeepSeek: DeepSeek Flash Latest (TEE)",
     "description": "This model always redirects to the latest model in the DeepSeek Flash family.",
     "supports_image": true,
     "context_length": 1048576,
@@ -1544,7 +1544,7 @@
   },
   "glm-flash-latest": {
     "provider": "~z-ai",
-    "name": "Z.ai: GLM Flash Latest",
+    "name": "Z.ai: GLM Flash Latest (TEE)",
     "description": "This model always redirects to the latest model in the GLM Flash family.",
     "supports_image": true,
     "context_length": 1048576,
@@ -1574,7 +1574,7 @@
   },
   "glm-5.3-flash": {
     "provider": "z-ai",
-    "name": "Z.ai: GLM 5.3 Flash (batch)",
+    "name": "Z.ai: GLM 5.3 Flash (TEE)",
     "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while...",
     "supports_image": true,
     "context_length": 1048576,
@@ -4228,19 +4228,6 @@
     "description": "Venice Uncensored Dolphin Mistral 24B Venice Edition is a fine-tuned variant of Mistral-Small-24B-Instruct-2501, developed by dphn.ai in collaboration with Venice.ai. This model is designed as an “uncensored” instruct-tuned LLM, preserving...",
     "supports_image": false,
     "context_length": 128000,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "deepseek-r1t2-chimera": {
-    "provider": "tngtech",
-    "name": "TNG: DeepSeek R1T2 Chimera",
-    "description": "DeepSeek-TNG-R1T2-Chimera is the second-generation Chimera model from TNG Tech. It is a 671 B-parameter mixture-of-experts text-generation model assembled from DeepSeek-AI’s R1-0528, R1, and V3-0324 checkpoints with an Assembly-of-Experts merge. The...",
-    "supports_image": false,
-    "context_length": 131072,
     "inputs": [
       "text"
     ],
