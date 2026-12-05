@@ -1,4 +1,36 @@
 {
+  "tinsel-alpha": {
+    "provider": "stealth",
+    "name": "Tinsel Alpha",
+    "description": "Tinsel Alpha is a small model for high-volume coding and tool-use tasks. Use it for focused code edits, tool calls, and pulling key information from documents. In a larger workflow,...",
+    "supports_image": true,
+    "context_length": 1048576,
+    "inputs": [
+      "text",
+      "image",
+      "video",
+      "file",
+      "audio"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "qwen4-35b-a3b": {
+    "provider": "qwen",
+    "name": "Qwen: Qwen4 35B A3B",
+    "description": "Qwen4-35B-A3B is an open-weight multimodal model from Alibaba's Qwen team, built on the same architecture as Qwen4 Max. It is suited for coding, tool-driven agents, and long-running knowledge work, and...",
+    "supports_image": true,
+    "context_length": 1048576,
+    "inputs": [
+      "text",
+      "image",
+      "video"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
   "minimax-m4": {
     "provider": "minimax",
     "name": "MiniMax: MiniMax M4",
@@ -486,6 +518,21 @@
       "text"
     ]
   },
+  "claude-mythos-5.2": {
+    "provider": "anthropic",
+    "name": "Anthropic: Claude Mythos 5.2",
+    "description": "Claude Mythos 5.2 is the same model as Claude Fable 5.2, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+    "supports_image": true,
+    "context_length": 1000000,
+    "inputs": [
+      "text",
+      "image",
+      "file"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
   "lfm-3-1.7b": {
     "provider": "liquid",
     "name": "LiquidAI: LFM3-1.7B (free)",
@@ -594,6 +641,50 @@
       "text",
       "image",
       "video"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "gpt-5.6-cyber": {
+    "provider": "openai",
+    "name": "OpenAI: GPT-5.6 Cyber",
+    "description": "GPT-5.6 Cyber is OpenAI's purpose-trained cybersecurity model for approved defenders conducting authorized vulnerability research, exploit validation, and security testing. It accepts text and image input, produces text, supports reasoning, and...",
+    "supports_image": true,
+    "context_length": 400000,
+    "inputs": [
+      "text",
+      "image"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "claude-mythos-5": {
+    "provider": "anthropic",
+    "name": "Anthropic: Claude Mythos 5",
+    "description": "Claude Mythos 5 is the same model as Claude Fable 5, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+    "supports_image": true,
+    "context_length": 1000000,
+    "inputs": [
+      "text",
+      "image",
+      "file"
+    ],
+    "outputs": [
+      "text"
+    ]
+  },
+  "claude-mythos-5.1": {
+    "provider": "anthropic",
+    "name": "Anthropic: Claude Mythos 5.1",
+    "description": "Claude Mythos 5.1 is the same model as Claude Fable 5.1, offered by Anthropic to organizations verified through its verification programs (such as the Cyber Verification Program) for defensive cybersecurity...",
+    "supports_image": true,
+    "context_length": 1000000,
+    "inputs": [
+      "text",
+      "image",
+      "file"
     ],
     "outputs": [
       "text"
@@ -4851,19 +4942,6 @@
       "text"
     ]
   },
-  "magnum-v4-72b": {
-    "provider": "anthracite-org",
-    "name": "Magnum v4 72B",
-    "description": "This is a series of models designed to replicate the prose quality of the Claude 3 models, specifically Sonnet(https://openrouter.ai/anthropic/claude-3.5-sonnet) and Opus(https://openrouter.ai/anthropic/claude-3-opus).\n\nThe model is fine-tuned on top of [Qwen2.5 72B](https://openrouter.ai/qwen/qwen-2.5-72b-instruct).",
-    "supports_image": false,
-    "context_length": 32768,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "llama-3.2-3b-instruct": {
     "provider": "meta-llama",
     "name": "Meta: Llama 3.2 3B Instruct",
@@ -5110,38 +5188,12 @@
       "text"
     ]
   },
-  "weaver": {
-    "provider": "mancer",
-    "name": "Mancer: Weaver (alpha)",
-    "description": "An attempt to recreate Claude-style verbosity, but don't expect the same level of coherence or memory. Meant for use in roleplay/narrative situations.",
-    "supports_image": false,
-    "context_length": 8000,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "remm-slerp-l2-13b": {
-    "provider": "undi95",
-    "name": "ReMM SLERP 13B",
-    "description": "A recreation trial of the original MythoMax-L2-B13 but with updated models. #merge",
-    "supports_image": false,
-    "context_length": 6144,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "mythomax-l2-13b": {
     "provider": "gryphe",
     "name": "MythoMax 13B",
     "description": "One of the highest performing and most popular fine-tunes of Llama 2 13B, with rich descriptions and roleplay. #merge",
     "supports_image": false,
-    "context_length": 8192,
+    "context_length": 4096,
     "inputs": [
       "text"
     ],
