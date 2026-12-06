@@ -3584,20 +3584,6 @@
       "text"
     ]
   },
-  "devstral-2512": {
-    "provider": "mistralai",
-    "name": "Mistral: Devstral 2 2512",
-    "description": "Devstral 2 is a state-of-the-art open-source model by Mistral AI specializing in agentic coding. It is a 123B-parameter dense transformer model supporting a 256K context window. Devstral 2 supports exploring...",
-    "supports_image": false,
-    "context_length": 262144,
-    "inputs": [
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "relace-search": {
     "provider": "relace",
     "name": "Relace: Relace Search",
@@ -4713,20 +4699,6 @@
       "text"
     ]
   },
-  "mistral-saba": {
-    "provider": "mistralai",
-    "name": "Mistral: Saba",
-    "description": "Mistral Saba is a 24B-parameter language model specifically designed for the Middle East and South Asia, delivering accurate and contextually relevant responses while maintaining efficient performance. Trained on curated regional...",
-    "supports_image": false,
-    "context_length": 32768,
-    "inputs": [
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "aion-rp-llama-3.1-8b": {
     "provider": "aion-labs",
     "name": "AionLabs: Aion-RP 1.0 (8B)",
@@ -4896,20 +4868,6 @@
     "inputs": [
       "text",
       "image",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "mistral-large-2407": {
-    "provider": "mistralai",
-    "name": "Mistral Large 2407",
-    "description": "This is Mistral AI's flagship model, Mistral Large 2 (version mistral-large-2407). It's a proprietary weights-available model and excels at reasoning, code, JSON, chat, and more. Read the launch announcement [here](https://mistral.ai/news/mistral-large-2407/)....",
-    "supports_image": false,
-    "context_length": 131072,
-    "inputs": [
-      "text",
       "file"
     ],
     "outputs": [
@@ -5134,79 +5092,12 @@
       "text"
     ]
   },
-  "mixtral-8x22b-instruct": {
-    "provider": "mistralai",
-    "name": "Mistral: Mixtral 8x22B Instruct",
-    "description": "Mistral's official instruct fine-tuned version of [Mixtral 8x22B](/models/mistralai/mixtral-8x22b). It uses 39B active parameters out of 141B, offering unparalleled cost efficiency for its size. Its strengths include: - strong math, coding,...",
-    "supports_image": false,
-    "context_length": 65536,
-    "inputs": [
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "mistral-large": {
-    "provider": "mistralai",
-    "name": "Mistral Large",
-    "description": "This is Mistral AI's flagship model, Mistral Large 2 (version `mistral-large-2407`). It's a proprietary weights-available model and excels at reasoning, code, JSON, chat, and more. Read the launch announcement [here](https://mistral.ai/news/mistral-large-2407/)....",
-    "supports_image": false,
-    "context_length": 128000,
-    "inputs": [
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "gpt-3.5-turbo-0613": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-3.5 Turbo (older v0613)",
-    "description": "GPT-3.5 Turbo is OpenAI's fastest model. It can understand and generate natural language or code, and is optimized for chat and traditional completion tasks.\n\nTraining data up to Sep 2021.",
-    "supports_image": false,
-    "context_length": 4095,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "gpt-3.5-turbo-16k": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-3.5 Turbo 16k",
-    "description": "This model offers four times the context length of gpt-3.5-turbo, allowing it to support approximately 20 pages of text in a single request at a higher cost. Training data: up...",
-    "supports_image": false,
-    "context_length": 16385,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "mythomax-l2-13b": {
     "provider": "gryphe",
     "name": "MythoMax 13B",
     "description": "One of the highest performing and most popular fine-tunes of Llama 2 13B, with rich descriptions and roleplay. #merge",
     "supports_image": false,
     "context_length": 4096,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "gpt-4": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-4",
-    "description": "OpenAI's flagship model, GPT-4 is a large-scale multimodal language model capable of solving difficult problems with greater accuracy than previous models due to its broader general knowledge and advanced reasoning...",
-    "supports_image": false,
-    "context_length": 8191,
     "inputs": [
       "text"
     ],
