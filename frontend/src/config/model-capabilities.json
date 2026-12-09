@@ -1,8 +1,23 @@
 {
-  "tinsel-alpha": {
-    "provider": "stealth",
-    "name": "Tinsel Alpha",
-    "description": "Tinsel Alpha is a small model for high-volume coding and tool-use tasks. Use it for focused code edits, tool calls, and pulling key information from documents. In a larger workflow,...",
+  "gemini-nano-banana-3": {
+    "provider": "google",
+    "name": "Google: Nano Banana 3",
+    "description": "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text....",
+    "supports_image": true,
+    "context_length": 131072,
+    "inputs": [
+      "image",
+      "text"
+    ],
+    "outputs": [
+      "image",
+      "text"
+    ]
+  },
+  "muse-ember-1.1": {
+    "provider": "meta",
+    "name": "Meta: Muse Ember 1.1 (free)",
+    "description": "Muse Ember 1.1 is a lightweight execution model from Meta and the successor to [Muse Ember](/meta/muse-ember). It is suited for high-volume coding and agent work, such as coding subtasks, document...",
     "supports_image": true,
     "context_length": 1048576,
     "inputs": [
@@ -89,7 +104,7 @@
   },
   "ergo-1.0": {
     "provider": "amazon",
-    "name": "Amazon Ergo",
+    "name": "Amazon Ergo (TEE)",
     "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
     "supports_image": false,
     "context_length": 1048576,
@@ -1791,7 +1806,7 @@
   },
   "qwen3.8-27b": {
     "provider": "qwen",
-    "name": "Qwen: Qwen3.8 27B (batch)",
+    "name": "Qwen: Qwen3.8 27B (TEE)",
     "description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
     "supports_image": true,
     "context_length": 262144,
@@ -2347,7 +2362,7 @@
   },
   "glm-5.2": {
     "provider": "z-ai",
-    "name": "Z.ai: GLM 5.2 (TEE)",
+    "name": "Z.ai: GLM 5.2",
     "description": "GLM 5.2 is a large-scale reasoning model from Z.ai. It supports text input and output with a 1M-token context window, and is suited for long-horizon agent workflows, project-level software engineering,...",
     "supports_image": false,
     "context_length": 1048576,
@@ -2738,7 +2753,7 @@
   },
   "qwen3.6-27b": {
     "provider": "qwen",
-    "name": "Qwen: Qwen3.6 27B",
+    "name": "Qwen: Qwen3.6 27B (TEE)",
     "description": "Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It features hybrid multimodal capabilities — accepting text, image, and video inputs...",
     "supports_image": true,
     "context_length": 262144,
@@ -2897,10 +2912,10 @@
   },
   "gemma-4-31b-it": {
     "provider": "google",
-    "name": "Google: Gemma 4 31B (free)",
+    "name": "Google: Gemma 4 31B (TEE)",
     "description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
     "supports_image": true,
-    "context_length": 262144,
+    "context_length": 131072,
     "inputs": [
       "image",
       "text",
@@ -3222,7 +3237,7 @@
   },
   "qwen3.5-27b": {
     "provider": "qwen",
-    "name": "Qwen: Qwen3.5-27B",
+    "name": "Qwen: Qwen3.5-27B (TEE)",
     "description": "The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response times while balancing inference speed and performance. Its overall capabilities are comparable to those of...",
     "supports_image": true,
     "context_length": 262144,
