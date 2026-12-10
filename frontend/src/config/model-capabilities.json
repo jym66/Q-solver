@@ -432,7 +432,7 @@
     "name": "inclusionAI: Ling 3.2 Flash",
     "description": "Ling 3.2 Flash is a hybrid reasoning model from inclusionAI that accepts text and image input, with a 1M-token context window and up to 200 images per request. Thinking can...",
     "supports_image": true,
-    "context_length": 262144,
+    "context_length": 1048576,
     "inputs": [
       "text",
       "image"
@@ -721,7 +721,7 @@
   },
   "particle-1": {
     "provider": "particle-ai",
-    "name": "Particle AI: Particle-1 (free)",
+    "name": "Particle AI: Particle-1",
     "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
     "supports_image": true,
     "context_length": 1048576,
@@ -1642,19 +1642,6 @@
     "description": "Granite 4.2 8B is a dense reasoning model from IBM. It is suited for mathematics, code generation, multilingual dialogue, and agentic workflows that need multi-step reasoning. It supports full, low-effort,...",
     "supports_image": false,
     "context_length": 131072,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "hy4-preview": {
-    "provider": "tencent",
-    "name": "Tencent: Hy4 preview",
-    "description": "Tencent: Hy4 preview is a mixture-of-experts model from Tencent, with 49B active parameters out of 770B total. It is designed for coding agents, complex tool-use workflows, and productivity tasks that...",
-    "supports_image": false,
-    "context_length": 1048576,
     "inputs": [
       "text"
     ],
