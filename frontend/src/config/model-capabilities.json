@@ -2260,19 +2260,6 @@
       "text"
     ]
   },
-  "hy3": {
-    "provider": "tencent",
-    "name": "Tencent: Hy3",
-    "description": "Hy3 is a 295B-parameter Mixture-of-Experts model from Tencent (21B active, 192 experts with top-8 routing) built for reasoning, agentic workflows, and real-world production use. It supports a configurable reasoning effort:...",
-    "supports_image": false,
-    "context_length": 262144,
-    "inputs": [
-      "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "claude-sonnet-5": {
     "provider": "anthropic",
     "name": "Anthropic: Claude Sonnet 5 (batch)",
@@ -3872,22 +3859,6 @@
       "text"
     ]
   },
-  "gpt-5-image": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-5 Image",
-    "description": "[GPT-5](https://openrouter.ai/openai/gpt-5) Image combines OpenAI's GPT-5 model with state-of-the-art image generation capabilities. It offers major improvements in reasoning, code quality, and user experience while incorporating GPT Image 1's superior instruction following,...",
-    "supports_image": true,
-    "context_length": 400000,
-    "inputs": [
-      "image",
-      "text",
-      "file"
-    ],
-    "outputs": [
-      "image",
-      "text"
-    ]
-  },
   "gemini-2.5-flash-image": {
     "provider": "google",
     "name": "Google: Nano Banana (Gemini 2.5 Flash Image)",
@@ -3912,21 +3883,6 @@
     "inputs": [
       "text",
       "image"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "gpt-5-pro": {
-    "provider": "openai",
-    "name": "OpenAI: GPT-5 Pro (batch)",
-    "description": "GPT-5 Pro is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and...",
-    "supports_image": true,
-    "context_length": 400000,
-    "inputs": [
-      "image",
-      "text",
-      "file"
     ],
     "outputs": [
       "text"
@@ -4094,7 +4050,7 @@
   },
   "gpt-5": {
     "provider": "openai",
-    "name": "OpenAI: GPT-5 (batch)",
+    "name": "OpenAI: GPT-5",
     "description": "GPT-5 is OpenAI’s most advanced model, offering major improvements in reasoning, code quality, and user experience. It is optimized for complex tasks that require step-by-step reasoning, instruction following, and accuracy...",
     "supports_image": true,
     "context_length": 400000,
@@ -4109,7 +4065,7 @@
   },
   "gpt-5-mini": {
     "provider": "openai",
-    "name": "OpenAI: GPT-5 Mini (batch)",
+    "name": "OpenAI: GPT-5 Mini",
     "description": "GPT-5 Mini is a compact version of GPT-5, designed to handle lighter-weight reasoning tasks. It provides the same instruction-following and safety-tuning benefits as GPT-5, but with reduced latency and cost....",
     "supports_image": true,
     "context_length": 400000,
@@ -4124,7 +4080,7 @@
   },
   "gpt-5-nano": {
     "provider": "openai",
-    "name": "OpenAI: GPT-5 Nano (batch)",
+    "name": "OpenAI: GPT-5 Nano",
     "description": "GPT-5-Nano is the smallest and fastest variant in the GPT-5 system, optimized for developer tools, rapid interactions, and ultra-low latency environments. While limited in reasoning depth compared to its larger...",
     "supports_image": true,
     "context_length": 400000,
@@ -4367,21 +4323,6 @@
       "text"
     ]
   },
-  "o3-pro": {
-    "provider": "openai",
-    "name": "OpenAI: o3 Pro",
-    "description": "The o-series of models are trained with reinforcement learning to think before they answer and perform complex reasoning. The o3-pro model uses more compute to think harder and provide consistently...",
-    "supports_image": true,
-    "context_length": 200000,
-    "inputs": [
-      "text",
-      "file",
-      "image"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
   "gemini-2.5-pro-preview": {
     "provider": "google",
     "name": "Google: Gemini 2.5 Pro Preview 06-05",
@@ -4459,21 +4400,6 @@
     "context_length": 131072,
     "inputs": [
       "text"
-    ],
-    "outputs": [
-      "text"
-    ]
-  },
-  "o3": {
-    "provider": "openai",
-    "name": "OpenAI: o3 (batch)",
-    "description": "o3 is a well-rounded and powerful model across domains. It sets a new standard for math, science, coding, and visual reasoning tasks. It also excels at technical writing and instruction-following....",
-    "supports_image": true,
-    "context_length": 200000,
-    "inputs": [
-      "image",
-      "text",
-      "file"
     ],
     "outputs": [
       "text"
