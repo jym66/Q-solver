@@ -2,17 +2,15 @@
  * Solution Store — 解题结果、流式输出、历史记录
  */
 import { defineStore } from 'pinia'
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
 import { renderMarkdownWithLatex } from '../utils/markdown-latex'
 import { api } from '../services/api'
 
 export const useSolutionStore = defineStore('solution', () => {
   const history = ref([])
   const activeHistoryIndex = ref(0)
+  const running = ref(false)
   const isLoading = ref(false)
-  const isAppending = ref(false)
-  const shouldOverwriteHistory = ref(false)
-
   // Thinking chain
   const isThinking = ref(false)
   const thinkingStatusText = ref('Thinking Process')
@@ -59,12 +57,6 @@ export const useSolutionStore = defineStore('solution', () => {
     return item?.rounds?.length || 1
   }
 
-  function getFullContent(item) {
-    if (!item) return ''
-    if (!item.rounds?.length) return item.full || ''
-    return item.rounds.map(r => r.aiResponse || '').join('\n\n---\n\n')
-  }
-
   function createHistoryItem(userScreenshot) {
     return {
       time: new Date().toLocaleTimeString(),
@@ -72,44 +64,50 @@ export const useSolutionStore = defineStore('solution', () => {
     }
   }
 
-  function addRoundToItem(item, userScreenshot) {
-    if (!item.rounds) item.rounds = []
-    item.rounds.push({
-      userScreenshot: userScreenshot || '',
-      thinking: '',
-      thinkingStatus: 'Thinking Process',
-      thinkingDuration: 0,
-      aiResponse: '',
-      error: null,
-    })
-  }
-
   function getCurrentRound(item) {
     if (!item?.rounds?.length) return null
     return item.rounds[item.rounds.length - 1]
   }
 
-  function getThinkingPreview(thinking) {
-    if (!thinking) return ''
-    const lines = thinking.split('\n').filter(l => l.trim())
-    if (lines.length === 0) return 'Just started...'
-    const lastLine = lines[lines.length - 1]
-    return lastLine.length > 80 ? lastLine.substring(0, 80) + '...' : lastLine
-  }
-
-  // ---- Computed ----
-  const currentRounds = computed(() => {
-    const item = history.value[activeHistoryIndex.value]
-    return item?.rounds || []
-  })
-
-  // ---- Core actions ----
+  const currentRounds = computed(() => history.value[activeHistoryIndex.value]?.rounds || [])
 
   function selectHistory(idx) {
-    if (history.value[idx]) activeHistoryIndex.value = idx
+    if (!history.value[idx]) return
+    activeHistoryIndex.value = idx
+    nextTick(() => {
+      const el = document.getElementById('content')
+      if (el) el.scrollTop = 0
+      document.querySelector('.history-item.active')?.scrollIntoView({block:'nearest'})
+    })
   }
 
-  function handleStreamStart(keepContext) {
+  function switchHistory(direction) {
+    const count = history.value.length
+    if (count < 2) return
+    const offset = direction === 'previous' ? 1 : -1
+    selectHistory((activeHistoryIndex.value + offset + count) % count)
+  }
+
+  function setRoute(name, model) {
+    const round = history.value[0] && getCurrentRound(history.value[0])
+    if (!round) return
+    if (round.route) {
+      if (renderRafId) cancelAnimationFrame(renderRafId)
+      clearTimeout(stallTimer)
+      renderRafId = null
+      renderDirty = false
+      thinkingStartTime = 0
+      streamBuffer = thinkingBuffer = streamingHtml.value = ''
+      round.thinking = round.aiResponse = ''
+      isThinking.value = isThinkingStalled.value = false
+      thinkingStatusText.value = 'Thinking Process'
+      isLoading.value = true
+    }
+    round.route = [name, model].filter(Boolean).join(' · ')
+  }
+
+  function handleStreamStart() {
+    running.value = true
     streamBuffer = ''
     thinkingBuffer = ''
     thinkingStartTime = 0
@@ -122,35 +120,13 @@ export const useSolutionStore = defineStore('solution', () => {
     streamingHtml.value = ''
     if (stallTimer) clearTimeout(stallTimer)
 
-    if (keepContext && history.value.length > 0 && !shouldOverwriteHistory.value) {
-      const currentItem = history.value[0]
-      const lastRound = getCurrentRound(currentItem)
-      if (lastRound && lastRound.error) {
-        lastRound.userScreenshot = pendingUserScreenshot || lastRound.userScreenshot
-        lastRound.thinking = ''
-        lastRound.thinkingStatus = 'Thinking Process'
-        lastRound.aiResponse = ''
-        lastRound.error = null
-      } else {
-        addRoundToItem(currentItem, pendingUserScreenshot)
-      }
-      activeHistoryIndex.value = 0
-      pendingUserScreenshot = ''
-    } else {
-      if (shouldOverwriteHistory.value && history.value.length > 0) {
-        history.value[0] = createHistoryItem(pendingUserScreenshot)
-        shouldOverwriteHistory.value = false
-      } else {
-        history.value.unshift(createHistoryItem(pendingUserScreenshot))
-      }
-      activeHistoryIndex.value = 0
-      pendingUserScreenshot = ''
-    }
+    history.value.unshift(createHistoryItem(pendingUserScreenshot))
+    pendingUserScreenshot = ''
+    selectHistory(0)
   }
 
   function handleStreamChunk(token) {
     if (isLoading.value) isLoading.value = false
-    if (isAppending.value) isAppending.value = false
     if (isThinking.value) {
       isThinking.value = false
       thinkingExpanded.value = false
@@ -177,7 +153,6 @@ export const useSolutionStore = defineStore('solution', () => {
 
   function handleThinkingChunk(token) {
     if (isLoading.value) isLoading.value = false
-    if (isAppending.value) isAppending.value = false
     if (!isThinking.value) {
       thinkingStartTime = Date.now()
       thinkingExpanded.value = true
@@ -209,8 +184,8 @@ export const useSolutionStore = defineStore('solution', () => {
   }
 
   function handleSolution(data) {
+    running.value = false
     isLoading.value = false
-    isAppending.value = false
     isThinking.value = false
     if (stallTimer) clearTimeout(stallTimer)
     thinkingStartTime = 0
@@ -224,6 +199,7 @@ export const useSolutionStore = defineStore('solution', () => {
   }
 
   function handleInlineError(errorInfo) {
+    handleSolution('')
     if (history.value.length > 0) {
       const round = getCurrentRound(history.value[0])
       if (round) {
@@ -233,7 +209,6 @@ export const useSolutionStore = defineStore('solution', () => {
           icon: errorInfo.icon || '❌',
         }
         isLoading.value = false
-        isAppending.value = false
         isThinking.value = false
         return true
       }
@@ -241,17 +216,10 @@ export const useSolutionStore = defineStore('solution', () => {
     return false
   }
 
-  function clearInlineError() {
-    if (history.value.length > 0) {
-      const round = getCurrentRound(history.value[0])
-      if (round) round.error = null
-    }
-  }
-
-  function setStreamBuffer(val) { streamBuffer = val }
   function setUserScreenshot(screenshot) { pendingUserScreenshot = screenshot }
 
   function deleteHistory(index) {
+    if (running.value && index === 0) return
     if (index < 0 || index >= history.value.length) return
     history.value.splice(index, 1)
     if (history.value.length === 0) activeHistoryIndex.value = 0
@@ -261,6 +229,7 @@ export const useSolutionStore = defineStore('solution', () => {
   }
 
   function scrollContentToBottom() {
+    if (activeHistoryIndex.value !== 0) return
     const el = document.getElementById('content')
     if (el) el.scrollTop = el.scrollHeight
   }
@@ -277,10 +246,13 @@ export const useSolutionStore = defineStore('solution', () => {
     userHeader.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;'
     userHeader.innerHTML = `<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#4f46e5);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;">👤</div><div><div style="font-weight:600;font-size:12px;color:#334155;">问题 ${roundIndex + 1}</div></div>`
     leftPanel.appendChild(userHeader)
-    if (round.userScreenshot) {
-      const imgC = document.createElement('div')
-      imgC.innerHTML = `<img src="${round.userScreenshot}" style="width:100%;border-radius:6px;border:1px solid #e2e8f0;" />`
-      leftPanel.appendChild(imgC)
+    if (round.userScreenshot?.length) {
+      for (const source of round.userScreenshot) {
+        const image = document.createElement('img')
+        image.src = source
+        image.style.cssText = 'width:100%;border-radius:6px;margin-bottom:8px'
+        leftPanel.appendChild(image)
+      }
     } else {
       const ph = document.createElement('div')
       ph.style.cssText = 'padding:20px;text-align:center;color:#94a3b8;font-size:12px;background:#f8fafc;border-radius:6px;'
@@ -335,12 +307,12 @@ export const useSolutionStore = defineStore('solution', () => {
   }
 
   return {
-    history, activeHistoryIndex, isLoading, isAppending, shouldOverwriteHistory,
+    history, activeHistoryIndex, isLoading,
     isThinking, thinkingStatusText, thinkingExpanded, isThinkingStalled,
     streamingHtml, errorState, currentRounds,
-    renderMarkdown, getSummary, getRoundsCount, getFullContent, getThinkingPreview,
-    selectHistory, handleStreamStart, handleStreamChunk, handleThinkingChunk,
-    handleSolution, handleInlineError, clearInlineError,
-    setStreamBuffer, setUserScreenshot, deleteHistory, exportImage,
+    renderMarkdown, getSummary, getRoundsCount,
+    running, selectHistory, switchHistory, setRoute, handleStreamStart, handleStreamChunk, handleThinkingChunk,
+    handleSolution, handleInlineError,
+    setUserScreenshot, deleteHistory, exportImage,
   }
 })

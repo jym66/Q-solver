@@ -42,12 +42,8 @@ export function GetModels(arg1) {
   return window['go']['app']['App']['GetModels'](arg1);
 }
 
-export function GetResumePDF() {
-  return window['go']['app']['App']['GetResumePDF']();
-}
-
-export function GetScreenshotPreview(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['app']['App']['GetScreenshotPreview'](arg1, arg2, arg3, arg4, arg5);
+export function GetScreenshotPreview(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['app']['App']['GetScreenshotPreview'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function GetSettings() {
@@ -70,8 +66,8 @@ export function OpenScreenCaptureSettings() {
   return window['go']['app']['App']['OpenScreenCaptureSettings']();
 }
 
-export function ParseResume() {
-  return window['go']['app']['App']['ParseResume']();
+export function ParseResume(arg1, arg2) {
+  return window['go']['app']['App']['ParseResume'](arg1, arg2);
 }
 
 export function RemoveFocus() {

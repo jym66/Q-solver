@@ -6,33 +6,15 @@
         <div class="ring ring-1"></div>
         <div class="ring ring-2"></div>
       </div>
-      <div class="loading-text">
-        <span class="text">深度思考中</span>
-        <span class="timer">{{ formattedTime }}</span>
-      </div>
+      <strong>{{ ws.status.text }}</strong>
+      <span v-if="ws.lastRun">{{ ws.lastRun.name }} · {{ ws.lastRun.model }}</span>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-
-const startTime = ref(Date.now())
-const currentTime = ref(Date.now())
-let timerInterval = null
-
-const formattedTime = computed(() => {
-  const diff = currentTime.value - startTime.value
-  const seconds = Math.floor(diff / 1000)
-  const ms = Math.floor((diff % 1000) / 10)
-  return `${seconds}.${ms.toString().padStart(2, '0')}s`
-})
-
-onMounted(() => {
-  timerInterval = setInterval(() => { currentTime.value = Date.now() }, 30)
-})
-
-onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
+import { useWorkspaceStore } from '../stores/workspace'
+const ws = useWorkspaceStore()
 </script>
 
 <style scoped>
@@ -51,7 +33,6 @@ onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-6);
 }
 
 .orb-container {
@@ -95,29 +76,8 @@ onUnmounted(() => { if (timerInterval) clearInterval(timerInterval) })
   animation: ringSpin 3.5s linear infinite reverse;
 }
 
-.loading-text {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-
-.text {
-  font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
-}
-
-.timer {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--accent);
-  background: var(--accent-muted);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent-border);
-}
+span {font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere;text-align:center}
+.loader-content {max-width:85%;gap:14px}
 
 @keyframes containerFadeIn {
   from { opacity: 0; transform: translateY(8px); }

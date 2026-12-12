@@ -9,10 +9,10 @@ import (
 )
 
 type Manager struct {
-	hotkeys   map[string]*hotkey.Hotkey
-	Shortcuts map[string]KeyBinding
-	stopChan  chan struct{}
-	running   bool
+	hotkeys map[string]*hotkey.Hotkey
+	bindings
+	stopChan chan struct{}
+	running  bool
 
 	// Callbacks
 	OnTrigger           func(action string)
@@ -29,6 +29,8 @@ var macDefaultShortcuts = map[string]struct {
 	"screenshot":   {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.Key1},
 	"send":         {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.KeyJ},
 	"delete":       {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.KeyD},
+	"previous":     {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.Key4},
+	"next":         {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.Key5},
 	"toggle":       {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.Key2},
 	"clickthrough": {[]hotkey.Modifier{hotkey.ModCmd}, hotkey.Key3},
 	// 方向键快捷键使用 Command + Option + 方向键
@@ -43,10 +45,10 @@ var macDefaultShortcuts = map[string]struct {
 
 func NewManager() *Manager {
 	return &Manager{
-		hotkeys:   make(map[string]*hotkey.Hotkey),
-		Shortcuts: make(map[string]KeyBinding),
-		stopChan:  make(chan struct{}),
-		running:   false,
+		hotkeys: make(map[string]*hotkey.Hotkey),
+
+		stopChan: make(chan struct{}),
+		running:  false,
 	}
 }
 

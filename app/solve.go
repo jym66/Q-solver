@@ -1,155 +1,111 @@
 package app
 
 import (
-	"Q-Solver/pkg/logger"
+	"Q-Solver/pkg/config"
+	"Q-Solver/pkg/llm"
 	"Q-Solver/pkg/solution"
-	"context"
 )
 
 const MaxScreenshots = 3
 
-var screenshotBuffer []string
+func (a *App) capture(cfg config.Config) (string, bool) {
+	preview, err := a.GetScreenshotPreview(cfg.CompressionQuality, cfg.Sharpening, cfg.Grayscale, cfg.NoCompression, cfg.ScreenshotMode, cfg.ScreenshotMaxEdge)
+	if err != nil {
+		a.EmitEvent("toast", "截图失败："+err.Error())
+		return "", false
+	}
+	return preview.Base64, true
+}
 
 func (a *App) TriggerScreenshot() {
-	cfg := a.configManager.Get()
-
-	if cfg.APIKey == "" {
-		a.EmitEvent("require-api-key")
-		return
-	}
-
-	if cfg.Model == "" {
-		a.EmitEvent("toast", "请先选择模型")
-		a.EmitEvent("open-settings", "model")
-		return
-	}
-
+	a.screenshotMu.Lock()
+	defer a.screenshotMu.Unlock()
 	if a.taskManager.HasRunningTask() {
-		logger.Println("忽略截图：当前有任务正在运行")
-		a.EmitEvent("toast", "正在处理中，请稍候...")
+		a.EmitEvent("toast", "正在处理中，请稍候")
 		return
 	}
-
-	if len(screenshotBuffer) >= MaxScreenshots {
-		a.EmitEvent("toast", "最多截图 3 张图片，请先发送或删除")
+	if len(a.screenshots) >= MaxScreenshots {
+		a.EmitEvent("toast", "最多保留 3 张截图，请先发送或删除")
 		return
 	}
-
-	previewResult, err := a.GetScreenshotPreview(
-		cfg.CompressionQuality,
-		cfg.Sharpening,
-		cfg.Grayscale,
-		cfg.NoCompression,
-		cfg.ScreenshotMode,
-	)
-	if err != nil {
-		logger.Printf("截图失败: %v\n", err)
-		a.EmitEvent("toast", "截图失败: "+err.Error())
-		return
+	if img, ok := a.capture(a.configManager.Get()); ok {
+		a.screenshots = append(a.screenshots, img)
+		a.EmitEvent("screenshot-taken", img, len(a.screenshots))
 	}
-
-	screenshotBuffer = append(screenshotBuffer, previewResult.Base64)
-	a.EmitEvent("screenshot-taken", previewResult.Base64, len(screenshotBuffer))
 }
 
 func (a *App) RemoveScreenshot(index int) {
-	if index < 0 || index >= len(screenshotBuffer) {
+	a.screenshotMu.Lock()
+	defer a.screenshotMu.Unlock()
+	if index == -1 {
+		index = len(a.screenshots) - 1
+	}
+	if index < 0 || index >= len(a.screenshots) {
 		return
 	}
-	screenshotBuffer = append(screenshotBuffer[:index], screenshotBuffer[index+1:]...)
-	a.EmitEvent("screenshot-removed", index, len(screenshotBuffer))
+	a.screenshots = append(a.screenshots[:index], a.screenshots[index+1:]...)
+	a.EmitEvent("screenshot-removed", index, len(a.screenshots))
 }
 
-func (a *App) RemoveLastScreenshot() {
-	if len(screenshotBuffer) == 0 {
-		return
-	}
-	index := len(screenshotBuffer) - 1
-	screenshotBuffer = screenshotBuffer[:index]
-	a.EmitEvent("screenshot-removed", index, len(screenshotBuffer))
-}
+func (a *App) RemoveLastScreenshot() { a.RemoveScreenshot(-1) }
 
 func (a *App) ClearScreenshots() {
-	screenshotBuffer = nil
+	a.screenshotMu.Lock()
+	defer a.screenshotMu.Unlock()
+	a.screenshots = nil
 	a.EmitEvent("screenshots-cleared")
 }
 
-func (a *App) TriggerSend() {
+// TriggerSend sends only queued screenshots, even if the user removed the
+// last screenshot just before a click reached the backend.
+func (a *App) TriggerSend() { a.send(false) }
+
+// TriggerSolve preserves the existing capture-and-send keyboard shortcut.
+func (a *App) TriggerSolve() { a.send(true) }
+
+func (a *App) send(captureIfEmpty bool) {
+	a.screenshotMu.Lock()
+	defer a.screenshotMu.Unlock()
+	if !captureIfEmpty && len(a.screenshots) == 0 {
+		return
+	}
+	if a.taskManager.HasRunningTask() {
+		a.EmitEvent("toast", "正在处理中，请稍候")
+		return
+	}
 	cfg := a.configManager.Get()
-
-	if cfg.APIKey == "" {
-		a.EmitEvent("require-api-key")
+	provider, err := llm.NewRouteProvider(cfg.Routes(), func(name, model string, attempt int) {
+		a.EmitEvent("solution-route", name, model, attempt)
+	})
+	if err != nil {
+		a.EmitEvent("toast", err.Error())
+		if cfg.Model == "" && (cfg.APIKey != "" || len(cfg.Routes()) == 0) {
+			a.EmitEvent("open-settings", "model")
+		} else {
+			a.EmitEvent("open-settings", "api")
+		}
 		return
 	}
-
-	if cfg.Model == "" {
-		a.EmitEvent("toast", "请先选择模型")
-		a.EmitEvent("open-settings", "model")
-		return
-	}
-
-	if len(screenshotBuffer) == 0 {
-		previewResult, err := a.GetScreenshotPreview(
-			cfg.CompressionQuality,
-			cfg.Sharpening,
-			cfg.Grayscale,
-			cfg.NoCompression,
-			cfg.ScreenshotMode,
-		)
-		if err != nil {
-			logger.Printf("截图失败: %v\n", err)
-			a.EmitEvent("toast", "截图失败: "+err.Error())
+	if len(a.screenshots) == 0 {
+		img, ok := a.capture(cfg)
+		if !ok {
 			return
 		}
-		screenshotBuffer = append(screenshotBuffer, previewResult.Base64)
+		a.screenshots = []string{img}
 	}
-
-	if a.taskManager.HasRunningTask() {
-		logger.Println("忽略重复触发：当前有任务正在运行")
-		a.EmitEvent("toast", "正在处理中，请稍候...")
-		return
-	}
-
-	screenshots := make([]string, len(screenshotBuffer))
-	copy(screenshots, screenshotBuffer)
-	screenshotBuffer = nil
-
+	req := solution.Request{Config: cfg, Screenshots: a.screenshots}
+	a.screenshots = nil
+	ctx, id := a.taskManager.StartTask("solve")
 	a.EmitEvent("start-solving")
-	a.EmitEvent("user-message", screenshots[0])
-
-	ctx, taskID := a.taskManager.StartTask("solve")
+	a.EmitEvent("user-message", req.Screenshots)
 	go func() {
-		defer a.taskManager.CompleteTask(taskID)
-		a.solveInternal(ctx, screenshots)
+		defer a.taskManager.CompleteTask(id)
+		solution.NewSolver(provider).Solve(ctx, req, solution.Callbacks{EmitEvent: a.EmitEvent})
 	}()
-}
-
-func (a *App) TriggerSolve() {
-	a.TriggerSend()
 }
 
 func (a *App) TriggerDeleteScreenshot() {
 	a.RemoveLastScreenshot()
-}
-
-func (a *App) solveInternal(ctx context.Context, screenshots []string) bool {
-	cfg := a.configManager.Get()
-
-	if cfg.APIKey == "" {
-		a.EmitEvent("require-api-key")
-		return false
-	}
-
-	req := solution.Request{
-		Config:      cfg,
-		Screenshots: screenshots,
-	}
-
-	cb := solution.Callbacks{
-		EmitEvent: a.EmitEvent,
-	}
-
-	return a.solver.Solve(ctx, req, cb)
 }
 
 func (a *App) CancelRunningTask() bool {

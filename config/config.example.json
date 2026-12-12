@@ -3,10 +3,11 @@
   "baseURL": "https://api.openai.com/v1",
   "model": "",
   "prompt": "",
-  "domainId": "general-assistant",
+  "domainId": "gen-solver",
   "opacity": 1,
   "noCompression": false,
-  "compressionQuality": 92,
+  "compressionQuality": 86,
+  "screenshotMaxEdge": 1280,
   "sharpening": 0.3,
   "grayscale": false,
   "keepContext": false,
@@ -14,53 +15,64 @@
   "screenshotMode": "fullscreen",
   "resumePath": "",
   "resumeContent": "",
+  "useResume": false,
+  "profiles": [],
+  "customPrompts": [],
   "assistantModel": "",
   "windowWidth": 0,
   "windowHeight": 0,
   "theme": "light",
   "shortcuts": {
+    "previous": {
+      "vkCode": "117",
+      "keyName": "F6"
+    },
+    "next": {
+      "vkCode": "118",
+      "keyName": "F7"
+    },
     "screenshot": {
-      "comboId": "119",
+      "vkCode": "119",
       "keyName": "F8"
     },
     "send": {
-      "comboId": "74+162",
+      "vkCode": "74+162",
       "keyName": "Ctrl+J"
     },
     "delete": {
-      "comboId": "68+162",
+      "vkCode": "68+162",
       "keyName": "Ctrl+D"
     },
     "toggle": {
-      "comboId": "120",
+      "vkCode": "120",
       "keyName": "F9"
     },
     "clickthrough": {
-      "comboId": "121",
+      "vkCode": "121",
       "keyName": "F10"
     },
     "move_up": {
-      "comboId": "38+164",
+      "vkCode": "38+164",
       "keyName": "Alt+Up"
     },
     "move_down": {
-      "comboId": "40+164",
+      "vkCode": "40+164",
       "keyName": "Alt+Down"
     },
     "move_left": {
-      "comboId": "37+164",
+      "vkCode": "37+164",
       "keyName": "Alt+Left"
     },
     "move_right": {
-      "comboId": "39+164",
+      "vkCode": "39+164",
       "keyName": "Alt+Right"
     },
     "scroll_up": {
-      "comboId": "33+164",
+      "vkCode": "33+164",
       "keyName": "Alt+PgUp"
     },
     "scroll_down": {
-      "comboId": "34+164",
+      "vkCode": "34+164",
       "keyName": "Alt+PgDn"
     }
   }

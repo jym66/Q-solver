@@ -1,16 +1,23 @@
 package llm
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"net/http"
 	"strings"
 
 	"Q-Solver/pkg/config"
 	"Q-Solver/pkg/logger"
 
-	openai "github.com/openai/openai-go"
-	"github.com/openai/openai-go/option"
+	openai "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
 )
 
 type OpenAIAdapter struct {
@@ -19,11 +26,6 @@ type OpenAIAdapter struct {
 }
 
 func NewOpenAIAdapter(cfg *config.Config) *OpenAIAdapter {
-	model := cfg.Model
-	if model == "" {
-		model = openai.ChatModelGPT4o
-	}
-
 	baseURL := strings.TrimSpace(cfg.BaseURL)
 	if baseURL == "" {
 		baseURL = "https://api.openai.com/v1"
@@ -31,9 +33,17 @@ func NewOpenAIAdapter(cfg *config.Config) *OpenAIAdapter {
 
 	opts := []option.RequestOption{
 		option.WithAPIKey(cfg.APIKey),
+		option.WithMaxRetries(0),
+		option.WithHeaderDel("OpenAI-Organization"),
+		option.WithHeaderDel("OpenAI-Project"),
 		option.WithBaseURL(baseURL),
+		option.WithHTTPClient(&http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}),
 	}
 
+	// SDK v4 requires explicit opt-in for direct loopback HTTP (Ollama, LM Studio).
+	if strings.HasPrefix(baseURL, "http://") {
+		opts = append(opts, option.WithUnsafeAllowHTTP())
+	}
 	client := openai.NewClient(opts...)
 
 	return &OpenAIAdapter{
@@ -72,7 +82,11 @@ func (a *OpenAIAdapter) toOpenAIParts(parts []ContentPart) []openai.ChatCompleti
 		switch part.Type {
 		case ContentText:
 			result = append(result, openai.TextContentPart(part.Text))
-		case ContentImage, ContentPDF:
+		case ContentPDF:
+			result = append(result, openai.FileContentPart(openai.ChatCompletionContentPartFileFileParam{
+				Filename: openai.String("resume.pdf"), FileData: openai.String(part.Base64),
+			}))
+		case ContentImage:
 			result = append(result, openai.ImageContentPart(openai.ChatCompletionContentPartImageImageURLParam{
 				URL: part.Base64,
 			}))
@@ -139,42 +153,73 @@ func (a *OpenAIAdapter) handleThinkingChunk(rawJSON string, builder *strings.Bui
 }
 
 func (a *OpenAIAdapter) parseError(err error) error {
-	errStr := err.Error()
-
-	startIndex := strings.Index(errStr, "{")
-	if startIndex == -1 {
-		return fmt.Errorf("请求失败，请稍后重试")
+	if errors.Is(err, context.DeadlineExceeded) {
+		return errors.New("请求超时，请检查接口地址和网络连接")
 	}
-
-	jsonPart := errStr[startIndex:]
-	var response struct {
-		StatusCode int    `json:"statusCode"`
-		Code       string `json:"code"`
-		Message    string `json:"message"`
-		Type       string `json:"type"`
+	if errors.Is(err, context.Canceled) {
+		return context.Canceled
 	}
-
-	if parseErr := json.Unmarshal([]byte(jsonPart), &response); parseErr != nil {
-		return fmt.Errorf("请求失败，请稍后重试")
+	var apiErr *openai.Error
+	if errors.As(err, &apiErr) {
+		switch apiErr.StatusCode {
+		case 401, 403:
+			return errors.New("认证失败，请检查该服务商的密钥和权限")
+		case 404:
+			return errors.New("未找到接口或模型，请检查地址与模型 ID")
+		case 429:
+			return errors.New("请求受限，请检查额度或稍后重试")
+		}
+		if apiErr.Message != "" {
+			return fmt.Errorf("HTTP %d · %s", apiErr.StatusCode, strings.ReplaceAll(apiErr.Message, a.config.APIKey, "***"))
+		}
+		return fmt.Errorf("接口返回 HTTP %d", apiErr.StatusCode)
 	}
+	return errors.New("请求失败，请检查网络或接口地址")
+}
 
-	if response.Message != "" {
-		return fmt.Errorf("%s", response.Message)
+// TestVision uses synthetic pixels only. It never reads the desktop.
+func TestVision(ctx context.Context, provider Provider) error {
+	img := image.NewRGBA(image.Rect(0, 0, 96, 64))
+	for y := 0; y < 64; y++ {
+		for x := 0; x < 96; x++ {
+			c := color.RGBA{R: 255, A: 255}
+			if x >= 48 {
+				c = color.RGBA{B: 255, A: 255}
+			}
+			img.SetRGBA(x, y, c)
+		}
 	}
-
-	return fmt.Errorf("请求失败，请稍后重试")
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		return err
+	}
+	msg := NewMultiPartMessage(RoleUser, []ContentPart{
+		TextPart("从左到右识别图片中两块区域的颜色。只输出两个中文颜色字，不要标点或解释。"),
+		ImagePart("data:image/png;base64," + base64.StdEncoding.EncodeToString(b.Bytes())),
+	})
+	result, err := provider.GenerateContentStream(ctx, []Message{msg}, nil)
+	if err != nil {
+		return err
+	}
+	text := strings.NewReplacer("色", "", " ", "", "，", "", ",", "", "、", "", "。", "", "\n", "").Replace(result.Content)
+	if !strings.Contains(text, "红蓝") {
+		return errors.New("未正确识别测试图，暂时无法确认图片能力")
+	}
+	return nil
 }
 
 func (a *OpenAIAdapter) TestChat(ctx context.Context) error {
-	_, err := a.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
+	resp, err := a.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
 		Model: a.config.Model,
 		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.UserMessage("hi"),
+			openai.UserMessage("只回复 OK"),
 		},
-		MaxTokens: openai.Int(17),
 	})
 	if err != nil {
 		return a.parseError(err)
+	}
+	if len(resp.Choices) == 0 || strings.TrimSpace(resp.Choices[0].Message.Content) == "" {
+		return errors.New("接口没有返回对话结果")
 	}
 	return nil
 }
@@ -209,7 +254,7 @@ func (a *OpenAIAdapter) GenerateContent(ctx context.Context, model string, messa
 func (a *OpenAIAdapter) GetModels(ctx context.Context) ([]string, error) {
 	resp, err := a.client.Models.List(ctx)
 	if err != nil {
-		logger.Println("获取模型失败:", err.Error())
+		logger.Println("获取模型失败")
 		return nil, a.parseError(err)
 	}
 

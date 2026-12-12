@@ -68,6 +68,10 @@ func (cm *ConfigManager) Load() error {
 		}
 	}
 
+	cm.config.completeShortcuts()
+	if err := cm.config.NormalizeProfiles(); err != nil {
+		return err
+	}
 	logger.Println("配置已加载")
 	return nil
 }
@@ -76,7 +80,11 @@ func (cm *ConfigManager) Save() error {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
 
-	plain, err := json.MarshalIndent(cm.config, "", "  ")
+	return cm.saveLocked(cm.config)
+}
+
+func (cm *ConfigManager) saveLocked(cfg Config) error {
+	plain, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return fmt.Errorf("序列化配置失败: %w", err)
 	}
@@ -84,7 +92,7 @@ func (cm *ConfigManager) Save() error {
 	if err != nil {
 		return fmt.Errorf("加密配置失败: %w", err)
 	}
-	if err := os.WriteFile(cm.configPath, data, 0644); err != nil {
+	if err := os.WriteFile(cm.configPath, data, 0600); err != nil {
 		return fmt.Errorf("写入配置文件失败: %w", err)
 	}
 
@@ -105,8 +113,20 @@ func (cm *ConfigManager) UpdateFromJSON(jsonStr string) error {
 		return fmt.Errorf("解析配置 JSON 失败: %w", err)
 	}
 
+	newConfig.completeShortcuts()
+	if err := newConfig.NormalizeProfiles(); err != nil {
+		return err
+	}
 	cm.mu.Lock()
-	cm.oldConfig = cm.config //保存当前配置为之前的配置
+	// Window dimensions are managed by the resize handle, not the settings draft.
+	if newConfig.WindowWidth == 0 || newConfig.WindowHeight == 0 {
+		newConfig.WindowWidth, newConfig.WindowHeight = cm.config.WindowWidth, cm.config.WindowHeight
+	}
+	if err := cm.saveLocked(newConfig); err != nil {
+		cm.mu.Unlock()
+		return err
+	}
+	cm.oldConfig = cm.config
 	cm.config = newConfig
 	configCopy := cm.config
 	oldConfigCopy := cm.oldConfig
@@ -118,7 +138,7 @@ func (cm *ConfigManager) UpdateFromJSON(jsonStr string) error {
 		sub(configCopy, oldConfigCopy)
 	}
 
-	return cm.Save()
+	return nil
 }
 
 // Patch 部分更新配置字段（避免全量序列化/反序列化的开销）

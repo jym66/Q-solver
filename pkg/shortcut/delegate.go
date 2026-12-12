@@ -4,7 +4,6 @@ package shortcut
 type ServiceDelegate interface {
 	TriggerSolve()
 	TriggerScreenshot()
-	TriggerSend()
 	TriggerDeleteScreenshot()
 	ToggleVisibility()
 	ToggleClickThrough()

@@ -13,9 +13,8 @@ import (
 )
 
 type PreviewResult struct {
-	ImgBytes []byte `json:"imgBytes"`
-	Base64   string `json:"base64"`
-	Size     string `json:"size"`
+	Base64 string `json:"base64"`
+	Size   string `json:"size"`
 }
 
 type Service struct {
@@ -31,7 +30,7 @@ func (s *Service) Startup(ctx context.Context) {
 }
 
 // CapturePreview 获取当前截图的预览（Base64）
-func (s *Service) CapturePreview(quality int, sharpen float64, grayscale bool, noCompression bool, mode string) (PreviewResult, error) {
+func (s *Service) CapturePreview(quality int, sharpen float64, grayscale bool, noCompression bool, mode string, maxEdge int) (PreviewResult, error) {
 	var x, y, w, h int
 
 	if mode == "fullscreen" {
@@ -65,7 +64,10 @@ func (s *Service) CapturePreview(quality int, sharpen float64, grayscale bool, n
 		imgBytes = buf.Bytes()
 		ImageBase64 = fmt.Sprintf("data:image/png;base64,%s", base64.StdEncoding.EncodeToString(imgBytes))
 	} else {
-		imgBytes, err = imageutil.CompressForOCR(img, quality, sharpen, grayscale)
+		if maxEdge < 640 || maxEdge > 4096 {
+			maxEdge = imageutil.ScreenshotMaxDimension
+		}
+		imgBytes, err = imageutil.CompressForOCRWithMaxSize(img, quality, sharpen, grayscale, maxEdge)
 		if err != nil {
 			return PreviewResult{}, fmt.Errorf("图片处理失败: %v", err)
 		}
@@ -73,13 +75,13 @@ func (s *Service) CapturePreview(quality int, sharpen float64, grayscale bool, n
 	}
 
 	// 计算大小
-	sizeKB := float64(len(ImageBase64)) / 1024.0
+	sizeKB := float64(len(imgBytes)) / 1024.0
 	sizeStr := fmt.Sprintf("%.2f KB", sizeKB)
 
 	// 转 Base64
 	return PreviewResult{
-		ImgBytes: imgBytes,
-		Base64:   ImageBase64,
-		Size:     sizeStr,
+
+		Base64: ImageBase64,
+		Size:   sizeStr,
 	}, nil
 }

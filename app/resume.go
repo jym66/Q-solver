@@ -1,33 +1,25 @@
 package app
 
-import "Q-Solver/pkg/config"
+import (
+	"Q-Solver/pkg/llm"
+	"context"
+	"time"
+)
 
-// SelectResume 选择简历文件
-func (a *App) SelectResume() string {
-	path := a.resumeService.SelectResume(a.ctx)
-	if path != "" {
-		_ = a.configManager.Patch(func(cfg *config.Config) {
-			cfg.ResumePath = path
-		})
+func (a *App) SelectResume() (string, error) {
+	return a.resumeService.Select(a.ctx)
+}
+
+func (a *App) ParseResume(c llm.Connection, filename string) (string, error) {
+	provider, err := c.Provider(true)
+	if err != nil {
+		return "", err
 	}
-	return path
+	ctx, cancel := context.WithTimeout(a.ctx, 90*time.Second)
+	defer cancel()
+	return a.resumeService.Parse(ctx, provider, filename)
 }
 
-// ClearResume 清除简历
 func (a *App) ClearResume() {
-	a.resumeService.ClearResume()
-	_ = a.configManager.Patch(func(cfg *config.Config) {
-		cfg.ResumePath = ""
-		cfg.ResumeContent = ""
-	})
-}
-
-// GetResumePDF 获取简历 Base64
-func (a *App) GetResumePDF() (string, error) {
-	return a.resumeService.GetResumeBase64()
-}
-
-// ParseResume 解析简历为 Markdown
-func (a *App) ParseResume() (string, error) {
-	return a.resumeService.ParseResume(a.ctx)
+	a.resumeService.Clear()
 }

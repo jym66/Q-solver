@@ -1,0 +1,84 @@
+.prefs-overlay {
+  position:fixed; inset:0; z-index:3000; pointer-events:auto; display:grid; place-items:center;
+  background:var(--surface-overlay); backdrop-filter:blur(7px); --wails-draggable:no-drag;
+}
+.prefs {
+  width:min(948px,calc(100vw - 32px)); height:min(700px,calc(100vh - 32px)); display:grid;
+  grid-template-columns:180px minmax(0,1fr); background:#16171f; border:1px solid var(--border-default);
+  border-radius:19px; overflow:hidden; box-shadow:var(--shadow-xl); outline:0; text-shadow:none;
+  color:var(--text-primary); font-size:13px; line-height:1.45;
+}
+[data-theme="light"] .prefs {background:#fff}
+:root:not([data-theme=light]) .prefs { --accent:#a5b4fc; --accent-hover:#6058de; --text-tertiary:#a1a1b2; --text-muted:#9393aa }
+:root:not([data-theme=light]) .prefs .primary {background:#5148d1}
+.prefs :is(button,input,textarea,select){font:inherit; color:inherit; border:none; background:none; outline:none}
+.prefs button {display:inline-flex; justify-content:center; align-items:center; gap:6px; cursor:pointer; transition:background .15s,border-color .15s}
+.prefs button:disabled {opacity:.5; cursor:not-allowed}
+.prefs button:focus-visible,.prefs input[type=range]:focus-visible {outline:2px solid var(--accent); outline-offset:1px}
+.prefs :is(input,textarea){accent-color:var(--accent); user-select:text; -webkit-user-select:text; min-width:0; width:100%}
+.prefs :is(input,textarea)::placeholder {color:var(--text-muted)}
+.prefs input[type=checkbox]{width:15px;height:15px;cursor:pointer}
+.prefs textarea { resize:none; line-height:1.65; padding:11px 13px }
+.prefs h2 {font-size:21px; letter-spacing:-.5px; font-weight:650; line-height:1.35; margin-bottom:4px}
+.prefs p {font-size:12px; color:var(--text-secondary); line-height:1.55; overflow-wrap:anywhere}
+.prefs b {font-size:14px; font-weight:600}
+.prefs small {font-size:11px; color:var(--text-tertiary)}
+.prefs strong,.prefs .text-btn {color:var(--accent);font-weight:550}
+.prefs .text-btn:hover {text-decoration:underline}
+.prefs .warning {color:var(--color-warning)}
+.prefs aside,.prefs main,.prefs .page,.prefs .panel {display:flex; flex-direction:column; min-height:0; min-width:0}
+.prefs aside {background:#ffffff06; padding:0 13px; border-right:1px solid var(--border-default)}
+[data-theme=light] .prefs aside {background:#f7f8fc}
+.prefs .brand {height:86px; padding-left:11px; display:flex; align-items:center; gap:11px; font-weight:650; font-size:17px}
+.prefs .brand span {display:grid; place-items:center; width:30px; height:30px; background:var(--accent-gradient); color:white; border-radius:9px; font-size:19px; font-weight:750}
+.prefs nav {display:flex; flex-direction:column; gap:5px}
+.prefs nav small {padding:12px 12px 4px}
+.prefs nav small:not(:first-child){margin-top:12px}
+.prefs nav button {padding:11px 12px; border-radius:9px; justify-content:flex-start; gap:11px; font-size:14px; color:var(--text-secondary)}
+.prefs .chosen {background:var(--accent-muted)!important; color:var(--accent)!important; border-color:var(--accent)!important; font-weight:600}
+.prefs .device {display:flex; gap:9px; margin-top:auto; padding:18px 8px; border-top:1px solid var(--border-default)}
+.prefs .led {width:7px;height:7px; border-radius:50%; background:var(--text-muted); margin-top:7px; flex:none}
+.prefs .led.ready {background:var(--color-success)}
+.prefs .device div {min-width:0}
+.prefs .device p,.prefs .ellipsis {overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.prefs header,.prefs footer,.prefs .row {display:flex; justify-content:space-between; align-items:center; gap:10px; min-width:0}
+.prefs header {padding:22px 26px 17px}
+.prefs .page {flex:1; border:0; padding:3px 26px 19px; overflow-y:auto; gap:16px}
+.prefs .page>* {flex-shrink:0}
+.prefs .icon-only {width:30px;height:30px; border-radius:8px; color:var(--text-secondary)}
+.prefs footer {border-top:1px solid var(--border-default); padding:14px 26px}
+.prefs footer p {display:flex; align-items:center; gap:6px; margin-right:auto}
+.prefs .btn,.prefs .key {height:35px; border-radius:8px; padding:0 15px; border:1px solid var(--border-default); font-weight:500; white-space:nowrap; flex:none}
+.prefs .key {height:28px; font-size:12px; padding:0 9px; background:var(--surface-card)}
+.prefs .keys {display:grid; grid-template-columns:1fr 1fr; gap:0 28px}
+.prefs .keys .row {border-bottom:1px solid var(--border-subtle); padding:10px 0}
+.prefs :is(.icon-only,.btn,.key,nav button,.list button):enabled:hover {background:var(--surface-card-hover)}
+.prefs .primary,.prefs .primary:enabled:hover {background:var(--accent); color:white; border-color:transparent}
+.prefs .primary:enabled:hover {background:var(--accent-hover)}
+.prefs .panel {background:var(--surface-card); border-radius:13px; border:1px solid var(--border-subtle); padding:15px 17px; gap:12px}
+.prefs .field,.prefs .find {height:35px; padding:0 11px; border-radius:8px; border:1px solid var(--border-default); background:var(--surface-popover)}
+.prefs textarea.field {height:auto; padding:11px; line-height:1.65}
+.prefs input[readonly]{color:var(--text-secondary);background:transparent}
+.prefs .field:focus:not([readonly]),.prefs .find:focus-within {border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-muted)}
+.prefs .find {display:flex; align-items:center; gap:8px; width:200px; min-width:0}
+.prefs .find svg {color:var(--text-tertiary)}
+.prefs .seg {display:inline-flex; gap:2px; border-radius:9px; padding:3px; background:var(--surface-input); flex:none}
+.prefs .seg button {height:28px; padding:0 12px; border-radius:7px; color:var(--text-secondary); white-space:nowrap; font-size:12px}
+.prefs .seg button.on {background:var(--surface-popover); color:var(--accent); box-shadow:var(--shadow-sm); font-weight:600}
+.prefs .list {overflow:auto; border-radius:11px; border:1px solid var(--border-default)}
+.prefs .list button {display:flex; text-align:left; justify-content:flex-start; gap:10px; padding:10px 13px; width:100%}
+.prefs .list button+button {border-top:1px solid var(--border-subtle)}
+.prefs .list button .end {margin-left:auto}
+.prefs .empty {display:flex; flex-direction:column; gap:9px; align-items:center; justify-content:center; padding:26px; color:var(--text-secondary); text-align:center}
+.prefs .pill {font-size:11px; background:var(--surface-input); color:var(--text-secondary); padding:3px 7px; border-radius:5px; white-space:nowrap}
+@media (max-width:900px),(max-height:735px){
+  .prefs {grid-template-columns:160px minmax(0,1fr)}
+  .prefs header {padding:17px 20px 14px}
+  .prefs .page {padding:3px 20px 16px; gap:13px}
+  .prefs footer {padding:12px 20px}
+  .prefs .seg button {padding:0 9px}
+}
+
+.prefs .provider-logo {display:grid;place-items:center;background:white;color:#4943bd;width:28px;height:28px;border-radius:8px;flex:none;box-shadow:0 0 0 1px var(--border-subtle)}
+.prefs .provider-logo img {width:20px;height:20px}
+.prefs select.field {min-width:0;max-width:100%;text-overflow:ellipsis}

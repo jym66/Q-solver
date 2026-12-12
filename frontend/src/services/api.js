@@ -37,8 +37,8 @@ export const api = {
   syncSettings: (json) => UpdateSettings(json),
   updateSettings: (json) => UpdateSettings(json),
 
-  getModels: (apiKey) => GetModels(apiKey),
-  testConnection: (apiKey, model) => TestConnection(apiKey, model),
+  getModels: (connection) => GetModels(connection),
+  testConnection: (connection, vision) => TestConnection(connection, vision),
 
   triggerSolve: () => TriggerSolve(),
   triggerScreenshot: () => TriggerScreenshot(),
@@ -52,7 +52,7 @@ export const api = {
 
   selectResume: () => SelectResume(),
   clearResume: () => ClearResume(),
-  parseResume: () => ParseResume(),
+  parseResume: (connection, filename) => ParseResume(connection, filename),
 
   restoreFocus: () => RestoreFocus(),
   removeFocus: () => RemoveFocus(),
@@ -66,7 +66,7 @@ export const api = {
   getInitStatus: () => GetInitStatus(),
   getDomainCategories: () => GetDomainCategories(),
 
-  getScreenshotPreview: (q, s, g, n, m) => GetScreenshotPreview(q, s, g, n, m),
+  getScreenshotPreview: (q, s, g, n, m, edge) => GetScreenshotPreview(q, s, g, n, m, edge),
   checkScreenCapturePermission: () => CheckScreenCapturePermission(),
   requestScreenCapturePermission: () => RequestScreenCapturePermission(),
   openScreenCaptureSettings: () => OpenScreenCaptureSettings(),

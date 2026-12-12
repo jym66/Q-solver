@@ -6,12 +6,12 @@ import (
 )
 
 // GetScreenshotPreview 获取截图预览
-func (a *App) GetScreenshotPreview(quality int, sharpen float64, grayscale bool, noCompression bool, screenshotMode string) (screen.PreviewResult, error) {
+func (a *App) GetScreenshotPreview(quality int, sharpen float64, grayscale bool, noCompression bool, screenshotMode string, maxEdge int) (screen.PreviewResult, error) {
 	mode := screenshotMode
 	if mode == "" {
 		mode = a.configManager.Get().ScreenshotMode
 	}
-	return a.screenService.CapturePreview(quality, sharpen, grayscale, noCompression, mode)
+	return a.screenService.CapturePreview(quality, sharpen, grayscale, noCompression, mode, maxEdge)
 }
 
 // CheckScreenCapturePermission 检查截图权限 (macOS)

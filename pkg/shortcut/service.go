@@ -2,8 +2,6 @@ package shortcut
 
 import (
 	"Q-Solver/pkg/logger"
-	"fmt"
-	"maps"
 	"runtime"
 )
 
@@ -26,11 +24,11 @@ func NewService(delegate ServiceDelegate, initialShortcuts map[string]KeyBinding
 	s.manager.OnError = func(msg string) {}
 
 	// 初始化快捷键
-	maps.Copy(s.manager.Shortcuts, initialShortcuts)
+	s.manager.replace(initialShortcuts)
 
 	// 自注册配置变更回调
 	subscribe(func(shortcuts map[string]KeyBinding) {
-		maps.Copy(s.manager.Shortcuts, shortcuts)
+		s.manager.replace(shortcuts)
 		logger.Println("快捷键配置已更新")
 	})
 
@@ -43,14 +41,6 @@ func (s *Service) Start() {
 
 func (s *Service) Stop() {
 	s.manager.Stop()
-}
-
-func (s *Service) GetShortcuts() map[string]KeyBinding {
-	return s.manager.Shortcuts
-}
-
-func (s *Service) SetShortcuts(shortcuts map[string]KeyBinding) {
-	maps.Copy(s.manager.Shortcuts, shortcuts)
 }
 
 func (s *Service) StartRecording(action string) {
@@ -73,10 +63,12 @@ func (s *Service) handleTrigger(action string) {
 		s.delegate.TriggerScreenshot()
 	case "send":
 		logger.Println("触发发送")
-		s.delegate.TriggerSend()
+		s.delegate.TriggerSolve()
 	case "delete":
 		logger.Println("触发删除截图")
 		s.delegate.TriggerDeleteScreenshot()
+	case "previous", "next":
+		s.delegate.EmitEvent("history-switch", action)
 	case "toggle":
 		logger.Println("切换可见性")
 		s.delegate.ToggleVisibility()
@@ -105,29 +97,9 @@ func (s *Service) handleRecord(action string, keyName string, comboID string) {
 		"comboID": comboID,
 	})
 	logger.Printf("快捷键录制完成: %s -> %s->%s\n", action, keyName, comboID)
-	s.manager.Shortcuts[action] = KeyBinding{
-		ComboID: comboID,
-		KeyName: keyName,
-	}
 }
 
-func (s *Service) handleRecordingComplete(action string, keyName string, comboID string) {
-	// 检查冲突
-	conflict := false
-	conflictAction := ""
-	for act, binding := range s.manager.Shortcuts {
-		if binding.ComboID == comboID && act != action {
-			conflict = true
-			conflictAction = act
-			break
-		}
-	}
-
-	if conflict {
-		s.delegate.EmitEvent("shortcut-error", fmt.Sprintf("快捷键冲突：该组合键已被“%s”占用，请重新输入", conflictAction))
-		logger.Printf("快捷键录制失败，冲突: %s -> %s\n", action, keyName)
-		// 重新开始录制
-		s.manager.StartRecording(action)
-		return
-	}
+func (s *Service) handleRecordingComplete(action, keyName, comboID string) {
+	// Validate against the entire unsaved draft in the UI, commit on Save.
+	s.delegate.EmitEvent("shortcut-recorded", action, keyName, comboID)
 }

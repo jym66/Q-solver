@@ -24,7 +24,6 @@ const (
 type WindowState struct {
 	Visible      bool
 	ClickThrough bool
-	StealthMode  bool
 }
 
 // StateManager 管理应用全局状态
@@ -50,7 +49,6 @@ func NewStateManager() *StateManager {
 		windowState: WindowState{
 			Visible:      true,
 			ClickThrough: false,
-			StealthMode:  true,
 		},
 		initStatus: StatusInitializing,
 	}
@@ -145,41 +143,30 @@ func (sm *StateManager) IsClickThrough() bool {
 	return sm.windowState.ClickThrough
 }
 
-// ToggleVisibility 切换可见性（隐身模式）
+// ToggleVisibility hides the native window, including settings and overlays.
+// Keep capture permissions and click-through independent of desktop visibility.
 func (sm *StateManager) ToggleVisibility() bool {
 	sm.windowMu.Lock()
 	defer sm.windowMu.Unlock()
-
-	if sm.hwnd == 0 {
-		logger.Println("无法切换可见性：窗口句柄未初始化")
+	if sm.ctx == nil {
 		return sm.windowState.Visible
 	}
-
 	if sm.windowState.Visible {
-		// 禁用隐身模式，可被录屏检测
-		err := platform.SetDisplayAffinity(sm.hwnd, false)
-		if err != nil {
-			logger.Printf("设置显示亲和性失败: %v\n", err)
-		} else {
-			logger.Println("隐身模式已禁用，现在可被录屏程序检测到")
-		}
+		runtime.WindowHide(sm.ctx)
 	} else {
-		// 启用隐身模式
-		err := platform.SetDisplayAffinity(sm.hwnd, true)
-		if err != nil {
-			logger.Printf("设置显示亲和性失败: %v\n", err)
-		} else {
-			logger.Println("隐身模式已启用，录屏程序现在无法检测")
-		}
+		runtime.WindowShow(sm.ctx)
 	}
-
 	sm.windowState.Visible = !sm.windowState.Visible
-
-	if sm.emitEvent != nil {
-		sm.emitEvent("toggle-visibility", sm.windowState.Visible)
-	}
-
 	return sm.windowState.Visible
+}
+
+func (sm *StateManager) Show() {
+	sm.windowMu.Lock()
+	defer sm.windowMu.Unlock()
+	if sm.ctx != nil {
+		runtime.WindowShow(sm.ctx)
+		sm.windowState.Visible = true
+	}
 }
 
 // ToggleClickThrough 切换鼠标穿透

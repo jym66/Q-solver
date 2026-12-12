@@ -5,6 +5,8 @@ package shortcut
 import (
 	"Q-Solver/pkg/logger"
 	"Q-Solver/pkg/platform"
+	"runtime"
+	"sync"
 	"syscall"
 	"unsafe"
 )
@@ -23,22 +25,36 @@ type Manager struct {
 	OnError             func(msg string)
 
 	// Configuration
-	Shortcuts map[string]KeyBinding
+	bindings
+	recordMu sync.Mutex
 }
-
-var globalManager *Manager
 
 func NewManager() *Manager {
 	return &Manager{
 		heldKeys:     make(map[uint32]bool),
 		maxComboKeys: make(map[uint32]bool),
-		Shortcuts:    make(map[string]KeyBinding),
 	}
 }
 
 func (m *Manager) Start() {
-	globalManager = m
-	go m.installHooks()
+	// Keep slow operations such as capturing the desktop off the hook thread.
+	actions := make(chan string, 32)
+	trigger := m.OnTrigger
+	m.OnTrigger = func(action string) {
+		select {
+		case actions <- action:
+		default:
+			logger.Println("快捷键处理繁忙")
+		}
+	}
+	go func() {
+		for action := range actions {
+			if trigger != nil {
+				trigger(action)
+			}
+		}
+	}()
+	go func() { defer close(actions); m.installHooks() }()
 }
 
 func (m *Manager) Stop() {
@@ -58,26 +74,31 @@ func (m *Manager) Stop() {
 		}
 		m.hMouseHook = 0
 	}
-	globalManager = nil
 }
 
 func (m *Manager) StartRecording(action string) {
+	m.recordMu.Lock()
+	defer m.recordMu.Unlock()
 	m.recordingKeyFor = action
 	m.maxComboKeys = make(map[uint32]bool)
 	logger.Printf("开始录制快捷键: %s\n", action)
 }
 
 func (m *Manager) StopRecording() {
+	m.recordMu.Lock()
+	defer m.recordMu.Unlock()
 	m.recordingKeyFor = ""
 	logger.Println("停止录制快捷键")
 }
 
 func (m *Manager) installHooks() {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	// 获取模块句柄
 	hMod := platform.GetModuleHandle("")
 
 	// 创建键盘回调
-	kbdCallback := syscall.NewCallback(keyboardHookProc)
+	kbdCallback := syscall.NewCallback(m.keyboardHookProc)
 	// 安装键盘钩子
 	m.hHook = platform.SetWindowsHookEx(platform.WH_KEYBOARD_LL, kbdCallback, hMod, 0)
 	if m.hHook == 0 {
@@ -85,7 +106,7 @@ func (m *Manager) installHooks() {
 	}
 
 	// 创建鼠标回调
-	mouseCallback := syscall.NewCallback(mouseHookProc)
+	mouseCallback := syscall.NewCallback(m.mouseHookProc)
 	// 安装鼠标钩子
 	m.hMouseHook = platform.SetWindowsHookEx(platform.WH_MOUSE_LL, mouseCallback, hMod, 0)
 	if m.hMouseHook == 0 {
@@ -103,175 +124,121 @@ func (m *Manager) installHooks() {
 	}
 }
 
-// 这里解释了为什么只能吞掉第二个键，所以导致丢失焦点的问题：（其实是因为alt键的问题）
-// 第一个键（Alt）按下：
-// 记录：heldKeys = {Alt}
-// 判断：有快捷键是只按 Alt 的吗？ -> 没有。
-// 结果：放行（Chrome 收到 Alt）。
-// 第二个键（~）按下：
-// 记录：heldKeys = {Alt, ~}
-// 判断：有快捷键是 Alt + ~ 的吗？ -> 有！
-// 结果：拦截（return 1，Chrome 收不到 ~）。
-func keyboardHookProc(nCode int, wParam uintptr, lParam uintptr) uintptr {
-	if globalManager == nil {
-		return 0
-	}
-	// 只有当 nCode >= 0 时才处理消息，否则直接放行
-	if nCode >= 0 {
-		// 将 lParam 指针转换为键盘钩子结构体
-		kbd := (*platform.KBDLLHOOKSTRUCT)(unsafe.Pointer(lParam))
-		// 监听按下事件 (WM_KEYDOWN) 或 系统按键按下 (WM_SYSKEYDOWN，比如按住 Alt 时)
-		if wParam == platform.WM_KEYDOWN || wParam == platform.WM_SYSKEYDOWN {
-			globalManager.heldKeys[kbd.VkCode] = true
-			if onKeysChanged() {
+func (m *Manager) keyboardHookProc(code int, event uintptr, key *platform.KBDLLHOOKSTRUCT) uintptr {
+	if code >= 0 {
+		switch event {
+		case platform.WM_KEYDOWN, platform.WM_SYSKEYDOWN:
+			if m.updateKey(key.VkCode, true) {
+				return 1
+			}
+		case platform.WM_KEYUP, platform.WM_SYSKEYUP:
+			if m.updateKey(key.VkCode, false) {
 				return 1
 			}
 		}
-		// 处理松开事件
-		if wParam == platform.WM_KEYUP || wParam == platform.WM_SYSKEYUP {
-			// 1. 从 map 中移除该键
-			delete(globalManager.heldKeys, kbd.VkCode)
-
-			// 录制模式下，松开按键也要检查是否结束录制
-			if globalManager.recordingKeyFor != "" {
-				if len(globalManager.heldKeys) == 0 {
-					finishRecording()
-				}
-				return 1 // 录制期间吞掉所有按键
-			}
-		}
 	}
-
-	// 如果不是我们要拦截的键，或者 nCode < 0，必须调用 CallNextHookEx
-	// 否则会导致系统键盘卡死或其他人无法使用键盘
-	return platform.CallNextHookEx(globalManager.hHook, nCode, wParam, lParam)
+	return platform.CallNextHookEx(0, code, event, uintptr(unsafe.Pointer(key)))
 }
 
-func mouseHookProc(nCode int, wParam uintptr, lParam uintptr) uintptr {
-	if globalManager == nil {
-		return 0
-	}
-	if nCode >= 0 {
-		mouseStruct := (*platform.MSLLHOOKSTRUCT)(unsafe.Pointer(lParam))
-		var vkCode uint32
-		isDown := false
-		isUp := false
-
-		switch wParam {
-		case platform.WM_XBUTTONDOWN:
-			isDown = true
-			xButton := (mouseStruct.MouseData >> 16) & 0xFFFF
-			switch xButton {
-			case 1:
-				vkCode = platform.VK_XBUTTON1
-			case 2:
-				vkCode = platform.VK_XBUTTON2
-			}
-		case platform.WM_XBUTTONUP:
-			isUp = true
-			xButton := (mouseStruct.MouseData >> 16) & 0xFFFF
-			switch xButton {
-			case 1:
-				vkCode = platform.VK_XBUTTON1
-			case 2:
-				vkCode = platform.VK_XBUTTON2
-			}
+func (m *Manager) mouseHookProc(code int, event uintptr, mouse *platform.MSLLHOOKSTRUCT) uintptr {
+	if code >= 0 && (event == platform.WM_XBUTTONDOWN || event == platform.WM_XBUTTONUP) {
+		var key uint32
+		switch mouse.MouseData >> 16 {
+		case 1:
+			key = platform.VK_XBUTTON1
+		case 2:
+			key = platform.VK_XBUTTON2
 		}
-
-		if vkCode != 0 {
-			if isDown {
-				globalManager.heldKeys[vkCode] = true
-				if onKeysChanged() {
-					return 1
-				}
-			} else if isUp {
-				delete(globalManager.heldKeys, vkCode)
-				// 录制模式下，松开按键也要检查是否结束录制
-				if globalManager.recordingKeyFor != "" {
-					if len(globalManager.heldKeys) == 0 {
-						finishRecording()
-					}
-					return 1
-				}
-			}
+		if key != 0 && m.updateKey(key, event == platform.WM_XBUTTONDOWN) {
+			return 1
 		}
 	}
-	return platform.CallNextHookEx(globalManager.hMouseHook, nCode, wParam, lParam)
+	return platform.CallNextHookEx(0, code, event, uintptr(unsafe.Pointer(mouse)))
 }
 
-func onKeysChanged() bool {
-	if globalManager == nil {
-		return false
+// Both hooks run on the same OS thread. Release the lock before forwarding
+// the event to the next hook. Recording can also be changed by the UI.
+func (m *Manager) updateKey(key uint32, down bool) bool {
+	m.recordMu.Lock()
+	if !down {
+		defer m.recordMu.Unlock()
+		delete(m.heldKeys, key)
+		if m.recordingKeyFor == "" {
+			return false
+		}
+		if len(m.heldKeys) == 0 {
+			m.finishRecording()
+		}
+		return true
 	}
-
+	repeat := m.heldKeys[key]
+	m.heldKeys[key] = true
 	// --- 录制模式 ---
-	if globalManager.recordingKeyFor != "" {
+	if m.recordingKeyFor != "" {
+		defer m.recordMu.Unlock()
 		// 更新最大按键组合
-		if len(globalManager.heldKeys) >= len(globalManager.maxComboKeys) {
-			globalManager.maxComboKeys = make(map[uint32]bool)
-			for k, v := range globalManager.heldKeys {
-				globalManager.maxComboKeys[k] = v
+		if len(m.heldKeys) >= len(m.maxComboKeys) {
+			m.maxComboKeys = make(map[uint32]bool)
+			for k, v := range m.heldKeys {
+				m.maxComboKeys[k] = v
 			}
 		}
 
 		// 实时发给前端显示
-		readableName := GetReadableName(globalManager.maxComboKeys)
-		if globalManager.OnRecord != nil {
-			globalManager.OnRecord(globalManager.recordingKeyFor, readableName, GetComboID(globalManager.maxComboKeys))
+		readableName := GetReadableName(m.maxComboKeys)
+		if m.OnRecord != nil {
+			m.OnRecord(m.recordingKeyFor, readableName, GetComboID(m.maxComboKeys))
 		}
 		return true // 吞掉按键
 	}
 
+	m.recordMu.Unlock()
 	// --- 正常模式 ---
 	// 将当前按下的所有键生成 ID，去配置里查
-	currentComboID := GetComboID(globalManager.heldKeys)
-	for action, savedComboID := range globalManager.Shortcuts {
-		if savedComboID.ComboID == currentComboID {
-			// 检查是否包含 Alt 键 (VK_MENU=18, VK_LMENU=164, VK_RMENU=165)
-			// 或者 Win 键 (VK_LWIN=91, VK_RWIN=92)
-			// 如果包含这些键，且其他键被我们吞掉了，Windows 会认为用户只按了 Alt/Win，从而激活菜单栏或开始菜单
-			hasAlt := globalManager.heldKeys[18] || globalManager.heldKeys[164] || globalManager.heldKeys[165]
-			hasWin := globalManager.heldKeys[91] || globalManager.heldKeys[92]
-
-			if hasAlt || hasWin {
-				// 模拟按下并松开 Ctrl 键，防止 Windows 激活菜单栏/开始菜单
-				// VK_CONTROL = 0x11, KEYEVENTF_KEYUP = 0x0002
-				platform.KeybdEvent(platform.VK_CONTROL, 0, 0, 0)
-				platform.KeybdEvent(platform.VK_CONTROL, 0, 2, 0)
-			}
-
-			if globalManager.OnTrigger != nil {
-				globalManager.OnTrigger(action)
-			}
-			return true // 吞掉按键
+	currentComboID := GetComboID(m.heldKeys)
+	if action := m.actionFor(currentComboID); action != "" {
+		if repeat && (action == "toggle" || action == "previous" || action == "next" || action == "clickthrough" || action == "send" || action == "screenshot" || action == "delete") {
+			return true
 		}
+		// 检查是否包含 Alt 键 (VK_MENU=18, VK_LMENU=164, VK_RMENU=165)
+		// 或者 Win 键 (VK_LWIN=91, VK_RWIN=92)
+		// 如果包含这些键，且其他键被我们吞掉了，Windows 会认为用户只按了 Alt/Win，从而激活菜单栏或开始菜单
+		hasAlt := m.heldKeys[18] || m.heldKeys[164] || m.heldKeys[165]
+		hasWin := m.heldKeys[91] || m.heldKeys[92]
+
+		if hasAlt || hasWin {
+			// 模拟按下并松开 Ctrl 键，防止 Windows 激活菜单栏/开始菜单
+			// VK_CONTROL = 0x11, KEYEVENTF_KEYUP = 0x0002
+			platform.KeybdEvent(platform.VK_CONTROL, 0, 0, 0)
+			platform.KeybdEvent(platform.VK_CONTROL, 0, 2, 0)
+		}
+
+		if m.OnTrigger != nil {
+			m.OnTrigger(action)
+		}
+		return true // 吞掉按键
 	}
 	return false
 }
 
-func finishRecording() {
-	if globalManager == nil || globalManager.recordingKeyFor == "" {
-		return
-	}
+func (m *Manager) finishRecording() {
 
 	// 如果没有按任何键（比如直接点击录制然后点别的），忽略
-	if len(globalManager.maxComboKeys) == 0 {
-		globalManager.recordingKeyFor = ""
+	if len(m.maxComboKeys) == 0 {
+		m.recordingKeyFor = ""
 		return
 	}
 
-	comboID := GetComboID(globalManager.maxComboKeys)
-	readableName := GetReadableName(globalManager.maxComboKeys)
-	action := globalManager.recordingKeyFor
+	comboID := GetComboID(m.maxComboKeys)
+	readableName := GetReadableName(m.maxComboKeys)
+	action := m.recordingKeyFor
 
 	// 退出录制模式
-	globalManager.recordingKeyFor = ""
-	globalManager.maxComboKeys = nil
+	m.recordingKeyFor = ""
+	m.maxComboKeys = nil
 
 	// 异步调用回调，避免阻塞 Hook 线程
-	go func() {
-		if globalManager.OnRecordingComplete != nil {
-			globalManager.OnRecordingComplete(action, readableName, comboID)
-		}
-	}()
+	if callback := m.OnRecordingComplete; callback != nil {
+		go callback(action, readableName, comboID)
+	}
 }

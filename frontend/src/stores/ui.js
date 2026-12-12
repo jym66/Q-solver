@@ -19,16 +19,7 @@ export const useUIStore = defineStore('ui', () => {
     }, duration)
   }
 
-  const activeButtons = reactive({ toggle: false, solve: false, clickthrough: false })
-  function flash(which) {
-    activeButtons[which] = true
-    setTimeout(() => { activeButtons[which] = false }, 200)
-  }
-
   const isClickThrough = ref(false)
-  const mainVisible = ref(true)
-  const isStealthMode = ref(true)
-  const hasStarted = ref(false)
 
   const showSettings = ref(false)
   const activeTab = ref('api')
@@ -37,8 +28,6 @@ export const useUIStore = defineStore('ui', () => {
   const isTestingConnection = ref(false)
   const connectionStatus = ref(null)
 
-  const initStatus = ref('initializing')
-  const showResumeWarning = ref(false)
 
   function quit() {
     api.quit()
@@ -46,11 +35,9 @@ export const useUIStore = defineStore('ui', () => {
 
   return {
     toasts, showToast,
-    activeButtons, flash,
-    isClickThrough, mainVisible, isStealthMode, hasStarted,
+    isClickThrough,
     showSettings, activeTab, availableModels, isLoadingModels,
     isTestingConnection, connectionStatus,
-    initStatus, showResumeWarning,
     quit,
   }
 })

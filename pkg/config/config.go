@@ -7,20 +7,24 @@ import (
 )
 
 type Config struct {
+	Profiles           []Profile                      `json:"profiles"`
+	CustomPrompts      []CustomPrompt                 `json:"customPrompts"`
 	APIKey             string                         `json:"apiKey,omitempty"`
 	BaseURL            string                         `json:"baseURL,omitempty"`
 	Model              string                         `json:"model,omitempty"`
 	Prompt             string                         `json:"prompt,omitempty"`
 	DomainId           string                         `json:"domainId,omitempty"` // 行业/岗位选择ID
-	Opacity            float64                        `json:"opacity,omitempty"`
+	Opacity            float64                        `json:"opacity"`
 	NoCompression      bool                           `json:"noCompression,omitempty"`
 	CompressionQuality int                            `json:"compressionQuality,omitempty"`
-	Sharpening         float64                        `json:"sharpening,omitempty"`
+	Sharpening         float64                        `json:"sharpening"`
 	Grayscale          bool                           `json:"grayscale,omitempty"`
 	KeepContext        bool                           `json:"keepContext,omitempty"`
 	InterruptThinking  bool                           `json:"interruptThinking,omitempty"`
 	ScreenshotMode     string                         `json:"screenshotMode,omitempty"`
 	ResumePath         string                         `json:"resumePath,omitempty"`
+	UseResume          bool                           `json:"useResume"`
+	ScreenshotMaxEdge  int                            `json:"screenshotMaxEdge"`
 	ResumeContent      string                         `json:"resumeContent,omitempty"`
 	Shortcuts          map[string]shortcut.KeyBinding `json:"shortcuts,omitempty"`
 
@@ -44,13 +48,13 @@ func NewDefaultConfig() Config {
 		Model:              DefaultModel,
 		ResumePath:         "",
 		Prompt:             "",
-		DomainId:           "general-assistant", // 默认选择通用的
+		DomainId:           "gen-solver", // 默认选择通用的
 		Opacity:            1.0,
 		KeepContext:        false,
 		InterruptThinking:  false,
 		ScreenshotMode:     "fullscreen", // 默认全屏截图，确保捕获完整内容
 		NoCompression:      false,        // 保持压缩以减小文件大小
-		CompressionQuality: 92,           // 高质量压缩，确保 AI 清晰识别文字
+		CompressionQuality: 86,           // 高质量压缩，确保 AI 清晰识别文字
 		Sharpening:         0.3,          // 适度锐化，增强文字边缘清晰度
 		Grayscale:          false,        // 保持彩色，某些场景颜色有意义
 		ResumeContent:      "",
@@ -74,7 +78,9 @@ func getDefaultShortcuts() map[string]shortcut.KeyBinding {
 	if runtime.GOOS == "darwin" {
 		// macOS 使用简化的快捷键（不依赖 Windows VK 码）
 		return map[string]shortcut.KeyBinding{
-			"solve":        {ComboID: "Cmd+1", KeyName: "⌘1"},
+			"previous":     {ComboID: "Cmd+4", KeyName: "⌘4"},
+			"next":         {ComboID: "Cmd+5", KeyName: "⌘5"},
+			"screenshot":   {ComboID: "Cmd+1", KeyName: "⌘1"},
 			"send":         {ComboID: "Cmd+J", KeyName: "⌘J"},
 			"delete":       {ComboID: "Cmd+D", KeyName: "⌘D"},
 			"toggle":       {ComboID: "Cmd+2", KeyName: "⌘2"},
@@ -89,6 +95,8 @@ func getDefaultShortcuts() map[string]shortcut.KeyBinding {
 	}
 	// Windows 默认快捷键
 	return map[string]shortcut.KeyBinding{
+		"previous":     {ComboID: "117", KeyName: "F6"},
+		"next":         {ComboID: "118", KeyName: "F7"},
 		"screenshot":   {ComboID: "119", KeyName: "F8"},
 		"send":         {ComboID: "74+162", KeyName: "Ctrl+J"},
 		"delete":       {ComboID: "68+162", KeyName: "Ctrl+D"},
@@ -128,4 +136,27 @@ type ValidationError struct {
 
 func (e *ValidationError) Error() string {
 	return e.Field + ": " + e.Message
+}
+
+// Preserve existing custom bindings when a new default is already in use.
+func (c *Config) completeShortcuts() {
+	defaults := getDefaultShortcuts()
+	if runtime.GOOS == "darwin" || c.Shortcuts == nil {
+		c.Shortcuts = defaults
+		return
+	}
+	delete(c.Shortcuts, "solve")
+	for action, binding := range defaults {
+		if _, ok := c.Shortcuts[action]; !ok {
+			c.Shortcuts[action] = binding
+		}
+	}
+	for _, action := range []string{"previous", "next"} {
+		for other, binding := range c.Shortcuts {
+			if other != action && binding.ComboID != "" && binding.ComboID == c.Shortcuts[action].ComboID {
+				c.Shortcuts[action] = shortcut.KeyBinding{KeyName: "未设置"}
+				break
+			}
+		}
+	}
 }

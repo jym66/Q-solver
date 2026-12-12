@@ -4,6 +4,9 @@
 
 @import './design-tokens.css';
 
+:root { --home-accent: #aca8ff }
+:root[data-theme="light"] { --home-accent: #5043d9 }
+
 /* Reset */
 *, *::before, *::after {
   box-sizing: border-box;

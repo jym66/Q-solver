@@ -23,7 +23,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25"
+          go-version: "1.26.x"
           check-latest: true
           cache: true
 
@@ -39,11 +39,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/go/bin/wails.exe
-          key: ${{ runner.os }}-wails-v2
+          key: ${{ runner.os }}-${{ runner.arch }}-wails-v2.17.2
 
       - name: Install Wails
         if: steps.cache-wails.outputs.cache-hit != 'true'
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 
       - name: Install Frontend Dependencies
         working-directory: ./frontend
@@ -82,7 +82,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25"
+          go-version: "1.26.x"
           check-latest: true
           cache: true
 
@@ -98,11 +98,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/go/bin/wails
-          key: ${{ runner.os }}-wails-v2
+          key: ${{ runner.os }}-${{ runner.arch }}-wails-v2.17.2
 
       - name: Install Wails
         if: steps.cache-wails.outputs.cache-hit != 'true'
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 
       - name: Install Frontend Dependencies
         working-directory: ./frontend
@@ -146,7 +146,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25"
+          go-version: "1.26.x"
           check-latest: true
           cache: true
 
@@ -162,11 +162,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/go/bin/wails
-          key: ${{ runner.os }}-wails-v2-amd64
+          key: ${{ runner.os }}-${{ runner.arch }}-wails-v2.17.2-amd64
 
       - name: Install Wails
         if: steps.cache-wails.outputs.cache-hit != 'true'
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 
       - name: Install Frontend Dependencies
         working-directory: ./frontend

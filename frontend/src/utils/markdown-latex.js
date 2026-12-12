@@ -2,6 +2,7 @@
  * Markdown + LaTeX 渲染工具（带缓存 + 增量渲染优化）
  * 支持多种 LaTeX 分隔符格式 + 代码块语法高亮
  */
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import katex from 'katex'
 import hljs from 'highlight.js/lib/common'
@@ -53,7 +54,7 @@ function renderLatex(latex, displayMode = false) {
             displayMode,
             throwOnError: false,
             strict: false,
-            trust: true,
+            trust: false,
             output: 'html'
         })
     } catch (e) {
@@ -163,7 +164,10 @@ export function renderMarkdownWithLatex(md) {
 
     const { text, placeholders } = preprocessLatex(md)
     let html = marked.parse(text)
-    html = postprocessLatex(html, placeholders)
+    html = DOMPurify.sanitize(postprocessLatex(html, placeholders), {
+        FORBID_TAGS: ['img', 'video', 'audio', 'source', 'style', 'form', 'input', 'iframe', 'object', 'foreignObject'],
+        FORBID_ATTR: ['href', 'xlink:href', 'src', 'srcset', 'action', 'formaction']
+    })
 
     setToCache(cacheKey, html)
 

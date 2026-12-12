@@ -1,7 +1,7 @@
 <template>
   <div class="history-item" :class="{ active: isActive }" @click="$emit('select')">
     <div class="history-header">
-      <span class="history-tag">{{ isFirst ? '当前问题' : '历史问题' }}</span>
+      <span class="history-tag">{{ isActive ? '当前问题' : isFirst ? '最新问题' : '历史问题' }}</span>
       <span v-if="roundsCount > 1" class="rounds-badge">{{ roundsCount }} 轮</span>
       <div class="menu-trigger" @click.stop="toggleMenu" ref="menuTriggerRef">
         <Icon name="more-vertical" :size="14" class="dots-icon" />
@@ -19,7 +19,7 @@
           <span>导出为图片</span>
         </div>
         <div class="menu-divider"></div>
-        <div class="menu-item danger" @click="handleDelete">
+        <div v-if="!busy" class="menu-item danger" @click="handleDelete">
           <Icon name="trash" :size="15" />
           <span>删除此会话</span>
         </div>
@@ -33,6 +33,7 @@ import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import Icon from './Icon.vue'
 
 const props = defineProps({
+  busy: Boolean,
   summary: { type: String, default: '' },
   time: { type: String, default: '' },
   isActive: { type: Boolean, default: false },

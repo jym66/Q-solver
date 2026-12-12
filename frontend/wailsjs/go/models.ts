@@ -1,33 +1,79 @@
 export namespace config {
-	
+
+	export class CustomPrompt {
+	    id: string;
+	    label: string;
+	    text: string;
+
+	    static createFrom(source: any = {}) {
+	        return new CustomPrompt(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.label = source["label"];
+	        this.text = source["text"];
+	    }
+	}
+	export class Profile {
+	    name: string;
+	    baseURL: string;
+	    apiKey: string;
+	    model: string;
+	    timeoutSeconds: number;
+	    enabled: boolean;
+	    allowResume: boolean;
+
+	    static createFrom(source: any = {}) {
+	        return new Profile(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.baseURL = source["baseURL"];
+	        this.apiKey = source["apiKey"];
+	        this.model = source["model"];
+	        this.timeoutSeconds = source["timeoutSeconds"];
+	        this.enabled = source["enabled"];
+	        this.allowResume = source["allowResume"];
+	    }
+	}
 	export class Config {
+	    profiles: Profile[];
+	    customPrompts: CustomPrompt[];
 	    apiKey?: string;
 	    baseURL?: string;
 	    model?: string;
 	    prompt?: string;
 	    domainId?: string;
-	    opacity?: number;
+	    opacity: number;
 	    noCompression?: boolean;
 	    compressionQuality?: number;
-	    sharpening?: number;
+	    sharpening: number;
 	    grayscale?: boolean;
 	    keepContext?: boolean;
 	    interruptThinking?: boolean;
 	    screenshotMode?: string;
 	    resumePath?: string;
+	    useResume: boolean;
+	    screenshotMaxEdge: number;
 	    resumeContent?: string;
 	    shortcuts?: Record<string, shortcut.KeyBinding>;
 	    assistantModel?: string;
 	    windowWidth?: number;
 	    windowHeight?: number;
 	    theme?: string;
-	
+
 	    static createFrom(source: any = {}) {
 	        return new Config(source);
 	    }
-	
+
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.profiles = this.convertValues(source["profiles"], Profile);
+	        this.customPrompts = this.convertValues(source["customPrompts"], CustomPrompt);
 	        this.apiKey = source["apiKey"];
 	        this.baseURL = source["baseURL"];
 	        this.model = source["model"];
@@ -42,6 +88,8 @@ export namespace config {
 	        this.interruptThinking = source["interruptThinking"];
 	        this.screenshotMode = source["screenshotMode"];
 	        this.resumePath = source["resumePath"];
+	        this.useResume = source["useResume"];
+	        this.screenshotMaxEdge = source["screenshotMaxEdge"];
 	        this.resumeContent = source["resumeContent"];
 	        this.shortcuts = this.convertValues(source["shortcuts"], shortcut.KeyBinding, true);
 	        this.assistantModel = source["assistantModel"];
@@ -49,7 +97,7 @@ export namespace config {
 	        this.windowHeight = source["windowHeight"];
 	        this.theme = source["theme"];
 	    }
-	
+
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
 		    if (!a) {
 		        return a;
@@ -69,25 +117,24 @@ export namespace config {
 		}
 	}
 
+
 }
 
 export namespace domain {
-	
+
 	export class DomainItem {
 	    id: string;
 	    label: string;
-	    icon: string;
 	    description: string;
-	
+
 	    static createFrom(source: any = {}) {
 	        return new DomainItem(source);
 	    }
-	
+
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
 	        this.label = source["label"];
-	        this.icon = source["icon"];
 	        this.description = source["description"];
 	    }
 	}
@@ -95,18 +142,18 @@ export namespace domain {
 	    id: string;
 	    label: string;
 	    items: DomainItem[];
-	
+
 	    static createFrom(source: any = {}) {
 	        return new Category(source);
 	    }
-	
+
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
 	        this.label = source["label"];
 	        this.items = this.convertValues(source["items"], DomainItem);
 	    }
-	
+
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
 		    if (!a) {
 		        return a;
@@ -128,20 +175,39 @@ export namespace domain {
 
 }
 
+export namespace llm {
+
+	export class Connection {
+	    baseURL: string;
+	    apiKey: string;
+	    model: string;
+
+	    static createFrom(source: any = {}) {
+	        return new Connection(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.baseURL = source["baseURL"];
+	        this.apiKey = source["apiKey"];
+	        this.model = source["model"];
+	    }
+	}
+
+}
+
 export namespace screen {
-	
+
 	export class PreviewResult {
-	    imgBytes: number[];
 	    base64: string;
 	    size: string;
-	
+
 	    static createFrom(source: any = {}) {
 	        return new PreviewResult(source);
 	    }
-	
+
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.imgBytes = source["imgBytes"];
 	        this.base64 = source["base64"];
 	        this.size = source["size"];
 	    }
@@ -150,15 +216,15 @@ export namespace screen {
 }
 
 export namespace shortcut {
-	
+
 	export class KeyBinding {
 	    vkCode: string;
 	    keyName: string;
-	
+
 	    static createFrom(source: any = {}) {
 	        return new KeyBinding(source);
 	    }
-	
+
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.vkCode = source["vkCode"];

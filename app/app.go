@@ -2,31 +2,30 @@ package app
 
 import (
 	"Q-Solver/pkg/config"
-	"Q-Solver/pkg/llm"
 	"Q-Solver/pkg/logger"
 	"Q-Solver/pkg/resume"
 	"Q-Solver/pkg/screen"
 	"Q-Solver/pkg/shortcut"
-	"Q-Solver/pkg/solution"
 	"Q-Solver/pkg/state"
 	"Q-Solver/pkg/task"
 	"context"
+	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type App struct {
-	ctx context.Context
+	ctx          context.Context
+	screenshotMu sync.Mutex
+	screenshots  []string
 
 	configManager *config.ConfigManager
 	stateManager  *state.StateManager
 	taskManager   *task.TaskCoordinator
 
-	llmService      *llm.Service
 	resumeService   *resume.Service
 	shortcutService *shortcut.Service
 	screenService   *screen.Service
-	solver          *solution.Solver
 }
 
 func NewApp() *App {
@@ -56,9 +55,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.stateManager.Startup(ctx, a.EmitEvent)
 	a.screenService.Startup(ctx)
 
-	a.llmService = llm.NewService(a.configManager.Get(), a.configManager)
-	a.solver = solution.NewSolver(a.llmService.GetProvider())
-	a.resumeService = resume.NewService(a.configManager.Get(), a.configManager)
+	a.resumeService = &resume.Service{}
 
 	a.shortcutService = shortcut.NewService(a, a.configManager.Get().Shortcuts, func(callback func(map[string]shortcut.KeyBinding)) {
 		a.configManager.Subscribe(func(newConfig config.Config, oldConfig config.Config) {
@@ -67,20 +64,7 @@ func (a *App) Startup(ctx context.Context) {
 	})
 	a.shortcutService.Start()
 
-	a.configManager.Subscribe(a.onConfigChanged)
 	a.stateManager.UpdateInitStatus(state.StatusReady)
-}
-
-func (a *App) onConfigChanged(newConfig config.Config, oldConfig config.Config) {
-	if a.solver != nil {
-		a.solver.SetProvider(a.llmService.GetProvider())
-	}
-
-	if !newConfig.KeepContext && a.solver != nil {
-		a.solver.ClearHistory()
-	}
-
-	logger.Println("配置已更新并应用")
 }
 
 func (a *App) OnShutdown(ctx context.Context) {
@@ -97,5 +81,5 @@ func (a *App) EmitEvent(eventName string, data ...interface{}) {
 }
 
 func (a *App) Show() {
-	runtime.WindowShow(a.ctx)
+	a.stateManager.Show()
 }

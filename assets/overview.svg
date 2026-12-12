@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="320" viewBox="0 0 1120 320" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Q-Solver · Capture a question. Follow the reasoning.</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".42">
+      <stop stop-color="#f7f8ff"/><stop offset=".64" stop-color="#edeaff"/><stop offset="1" stop-color="#e0f4fb"/>
+    </linearGradient>
+    <linearGradient id="brand" x2=".75" y2="1">
+      <stop stop-color="#9587ff"/><stop offset="1" stop-color="#5643e4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="320" rx="26" fill="url(#bg)"/>
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <rect x="60" y="66" width="66" height="66" rx="19" fill="url(#brand)"/>
+    <circle cx="92" cy="98" r="16" stroke="white" stroke-width="7"/>
+    <path d="M98 105l12 12" stroke="#b3fff3" stroke-width="7" stroke-linecap="round"/>
+    <text x="145" y="119" font-size="57" font-weight="700" letter-spacing="-2" fill="#25254c">Q-Solver</text>
+    <rect x="419" y="82" width="86" height="34" rx="17" fill="#e1deff"/>
+    <text x="462" y="105" font-weight="600" font-size="18" fill="#5342bc" text-anchor="middle">v1.0.2</text>
+    <text x="60" y="183" font-size="27" fill="#414467">Capture a question. Follow the reasoning.</text>
+    <g transform="translate(60 218)" font-size="17" font-weight="600">
+      <g fill="#fff" stroke="#c6c6ed">
+        <rect width="123" height="38" rx="10"/>
+        <rect x="167" width="123" height="38" rx="10"/>
+        <rect x="334" width="123" height="38" rx="10"/>
+      </g>
+      <path d="M135 19h18m-6-6 6 6-6 6m155-6h18m-6-6 6 6-6 6" stroke="#8177ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#5245b4" text-anchor="middle">
+        <text x="61" y="25">Capture</text>
+        <text x="228" y="25">Solve</text>
+        <text x="395" y="25">Review</text>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(620 10) scale(1.48)">
+    <defs>
+      <linearGradient id="page" x2="1" y2="1">
+        <stop stop-color="white"/><stop offset="1" stop-color="#f5f7ff"/>
+      </linearGradient>
+      <linearGradient id="pointer" x2=".8" y2="1">
+        <stop stop-color="#9387ff"/><stop offset="1" stop-color="#4835d7"/>
+      </linearGradient>
+      <linearGradient id="curve" x2="0" y2="1">
+        <stop stop-color="#9b8aff" stop-opacity=".45"/><stop offset="1" stop-color="#9b8aff" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#8780e7" opacity=".34"/></pattern>
+      <pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" stroke="#dddff9"/></pattern>
+    </defs>
+    <rect x="28" y="16" width="274" height="174" fill="url(#dots)"/>
+    <g transform="rotate(10 167 100)">
+      <rect x="96" y="43" width="158" height="121" rx="13" fill="#978af6" opacity=".31"/>
+      <rect x="96" y="40" width="158" height="121" rx="13" fill="#c6c4ff" stroke="#a5a1fa"/>
+    </g>
+    <g transform="rotate(-8 160 100)">
+      <rect x="78" y="39" width="164" height="130" rx="14" fill="#7770d9" opacity=".2"/>
+      <rect x="78" y="34" width="164" height="130" rx="14" fill="url(#page)" stroke="#b8bbf7" stroke-width="1.6"/>
+      <rect x="93" y="70" width="134" height="78" rx="5" fill="url(#grid)"/>
+      <text x="96" y="60" font-size="17" font-family="Cambria, Georgia, serif" font-style="italic" font-weight="bold" fill="#4a4396">y = x² − 4</text>
+      <path d="M180 49h40m-40 8h27" stroke="#d6d9f6" stroke-width="4" stroke-linecap="round"/>
+      <path d="M99 112h122m-61 31V74" stroke="#abaee0" stroke-width="1.3"/>
+      <path d="M115 78Q160 191 205 78V146H115Z" fill="url(#curve)"/>
+      <path d="M115 78Q160 191 205 78" stroke="#7463ed" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="131.8" cy="112" r="4.2" fill="#7064ea" stroke="white" stroke-width="1.5"/>
+      <circle cx="188.2" cy="112" r="4.2" fill="#7064ea" stroke="white" stroke-width="1.5"/>
+    </g>
+    <g stroke="#6856ed" stroke-width="3.7" stroke-linecap="round">
+      <path d="M60 55V34Q60 24 70 24H90M229 24H250Q260 24 260 34V55M60 144V165Q60 175 70 175H90M260 144V165Q260 175 250 175H229"/>
+    </g>
+    <path d="M215 127L266 152L245 158L258 181L245 188L232 164L218 181Z" fill="url(#pointer)" stroke="white" stroke-width="3.6" stroke-linejoin="round"/>
+    <path d="M279 58Q281 76 296 77Q281 79 279 95Q276 79 261 77Q276 75 279 58" fill="#8e80fc"/>
+    <path d="M42 89Q44 102 56 104Q44 106 42 119Q40 106 28 104Q40 102 42 89" fill="#25b9b1"/>
+    <path d="M299 42v16m-8-8h16M33 144v10m-5-5h10" stroke="#a196fe" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

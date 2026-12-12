@@ -1,5 +1,5 @@
 <template>
-  <div id="main-interface" class="main-interface" :class="{ visible: ui.mainVisible }">
+  <div id="main-interface" class="main-interface visible">
     <!-- Left Panel - History -->
     <div class="left-panel" id="history-list" :class="{ collapsed: isHistoryCollapsed }">
       <div class="panel-header">
@@ -10,6 +10,11 @@
         </button>
       </div>
       <div class="history-content" v-show="!isHistoryCollapsed">
+        <div class="history-nav" v-if="solution.history.length > 1">
+          <button @click="solution.switchHistory('previous')" :title="settingsStore.shortcuts.previous?.keyName">上一题</button>
+          <span>{{ solution.history.length - solution.activeHistoryIndex }}/{{ solution.history.length }}</span>
+          <button @click="solution.switchHistory('next')" :title="settingsStore.shortcuts.next?.keyName">下一题</button>
+        </div>
         <div v-if="solution.history.length === 0" class="history-empty">
           <Icon name="file" :size="20" class="empty-icon" />
           <span class="empty-text">暂无记录</span>
@@ -18,7 +23,7 @@
           :summary="solution.getSummary(h)"
           :time="h.time"
           :isActive="idx === solution.activeHistoryIndex"
-          :isFirst="idx === 0"
+          :isFirst="idx === 0" :busy="idx === 0 && solution.running"
           :previewHtml="solution.renderMarkdown(solution.getSummary(h))"
           :roundsCount="solution.getRoundsCount(h)"
           @select="solution.selectHistory(idx)"
@@ -30,7 +35,7 @@
     <!-- Right Panel - Content -->
     <div class="right-panel">
       <!-- Empty state -->
-      <EmptyState v-if="solution.history.length === 0 && !solution.isLoading && !solution.errorState.show"
+      <EmptyState v-if="solution.history.length === 0 && !loading && !solution.errorState.show"
         :shortcut="settingsStore.solveShortcut" :sendShortcut="settingsStore.sendShortcut" />
 
       <!-- Error state -->
@@ -39,7 +44,7 @@
         :solveShortcut="settingsStore.solveShortcut" />
 
       <!-- Loading state (initial) -->
-      <LoadingView v-else-if="solution.isLoading && !solution.isThinking && solution.currentRounds.length <= 1 && !hasAnyContent" />
+      <LoadingView v-else-if="loading && !thinking && solution.currentRounds.length <= 1 && !hasAnyContent" />
 
       <!-- Content area -->
       <div v-else id="content" class="content-area md-body">
@@ -52,18 +57,18 @@
             <ThinkingBlock
               v-if="round.thinking"
               :thinking="round.thinking"
-              :isActive="solution.isThinking && idx === solution.currentRounds.length - 1"
-              :isStalled="solution.isThinkingStalled && idx === solution.currentRounds.length - 1"
-              :statusText="(solution.isThinking && idx === solution.currentRounds.length - 1) ? solution.thinkingStatusText : (round.thinkingStatus || 'Reasoning Process')"
+              :isActive="thinking && idx === solution.currentRounds.length - 1"
+              :isStalled="thinking && solution.isThinkingStalled && idx === solution.currentRounds.length - 1"
+              :statusText="(thinking && idx === solution.currentRounds.length - 1) ? solution.thinkingStatusText : (round.thinkingStatus || 'Reasoning Process')"
             />
 
             <!-- AI response -->
             <div class="ai-response"
-              v-html="(idx === solution.currentRounds.length - 1 && solution.streamingHtml) ? solution.streamingHtml : solution.renderMarkdown(round.aiResponse)">
+              v-html="(idx === solution.currentRounds.length - 1 && liveHtml) ? liveHtml : solution.renderMarkdown(round.aiResponse)">
             </div>
 
             <!-- Streaming cursor -->
-            <span v-if="idx === solution.currentRounds.length - 1 && solution.streamingHtml && !solution.isLoading" class="stream-cursor">▍</span>
+            <span v-if="idx === solution.currentRounds.length - 1 && liveHtml && !loading" class="stream-cursor">▍</span>
 
             <!-- Inline error -->
             <div v-if="round.error" class="inline-error">
@@ -76,32 +81,24 @@
 
             <!-- Action bar (only for completed rounds with content) -->
             <ActionBar
-              v-if="round.aiResponse && !solution.isLoading && !(idx === solution.currentRounds.length - 1 && solution.streamingHtml)"
+              v-if="round.aiResponse && !loading && !(idx === solution.currentRounds.length - 1 && liveHtml)"
               :content="round.aiResponse"
-              :model="settingsStore.settings.model"
+              :model="round.route || settingsStore.settings.model"
               @export="solution.exportImage(solution.activeHistoryIndex)"
             />
           </div>
         </template>
 
         <!-- Neural pill loader (loading, no thinking yet) -->
-        <div v-if="solution.isLoading && !solution.isThinking" class="neural-pill-loader">
+        <div v-if="loading && !thinking" class="neural-pill-loader">
           <div class="pill-track">
             <span class="pill-bar"></span>
             <span class="pill-bar"></span>
             <span class="pill-bar"></span>
           </div>
-          <span class="pill-text">AI is thinking...</span>
+          <span class="pill-text">正在思考…</span>
         </div>
 
-        <!-- Append loading (additional round) -->
-        <div v-if="solution.isAppending && !solution.isThinking" class="append-loading">
-          <div class="ai-orb">
-            <div class="ai-orb-inner"></div>
-          </div>
-          <span class="append-text">AI 正在回复</span>
-          <div class="wave-dots"><span></span><span></span><span></span></div>
-        </div>
       </div>
     </div>
   </div>
@@ -111,7 +108,6 @@
 import { ref, computed } from 'vue'
 import { useSolutionStore } from '../stores/solution'
 import { useSettingsStore } from '../stores/settings'
-import { useUIStore } from '../stores/ui'
 import Icon from './Icon.vue'
 import HistoryItem from './HistoryItem.vue'
 import EmptyState from './EmptyState.vue'
@@ -123,9 +119,12 @@ import RoundDivider from './RoundDivider.vue'
 
 const solution = useSolutionStore()
 const settingsStore = useSettingsStore()
-const ui = useUIStore()
 
 const isHistoryCollapsed = ref(false)
+const onLatest = computed(() => solution.activeHistoryIndex === 0)
+const loading = computed(() => onLatest.value && solution.isLoading)
+const thinking = computed(() => onLatest.value && solution.isThinking)
+const liveHtml = computed(() => onLatest.value ? solution.streamingHtml : '')
 
 // Check if there's any content in the current rounds
 const hasAnyContent = computed(() => {
@@ -136,6 +135,9 @@ const hasAnyContent = computed(() => {
 </script>
 
 <style scoped>
+.history-nav {display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-secondary);padding:5px 0 8px}
+.history-nav button {background:var(--surface-card);padding:5px 7px;border:1px solid var(--border-default);border-radius:7px;font:inherit;color:var(--accent);cursor:pointer}
+.history-nav button:hover {background:var(--accent-muted)}
 /* ========================================
    SolveView Layout
    ======================================== */
@@ -339,55 +341,4 @@ const hasAnyContent = computed(() => {
   font-weight: var(--weight-semibold);
 }
 
-/* ---- Append Loading ---- */
-.append-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-4) 0;
-  margin: var(--sp-3) 0;
-}
-.ai-orb {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--accent-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--accent-border);
-}
-.ai-orb-inner {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: orbPulse 1.5s ease-in-out infinite;
-}
-@keyframes orbPulse {
-  0%,100% { transform: scale(0.8); opacity: 0.5; }
-  50% { transform: scale(1.1); opacity: 1; }
-}
-.append-text {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  font-weight: var(--weight-semibold);
-}
-.wave-dots {
-  display: flex;
-  gap: 3px;
-}
-.wave-dots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: waveDot 1s ease-in-out infinite;
-}
-.wave-dots span:nth-child(2) { animation-delay: 0.15s; }
-.wave-dots span:nth-child(3) { animation-delay: 0.3s; }
-@keyframes waveDot {
-  0%,60%,100% { transform: translateY(0); }
-  30% { transform: translateY(-4px); }
-}
 </style>

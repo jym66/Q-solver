@@ -2,14 +2,38 @@ package shortcut
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // KeyBinding 快捷键绑定
 type KeyBinding struct {
 	ComboID string `json:"vkCode"`
 	KeyName string `json:"keyName"`
+}
+
+type bindings struct {
+	mu   sync.RWMutex
+	keys map[string]KeyBinding
+}
+
+func (b *bindings) replace(keys map[string]KeyBinding) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.keys = maps.Clone(keys)
+}
+
+func (b *bindings) actionFor(combo string) string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	for action, binding := range b.keys {
+		if binding.ComboID == combo {
+			return action
+		}
+	}
+	return ""
 }
 
 // GetComboID 根据按键 map 生成唯一的组合 ID

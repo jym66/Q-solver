@@ -1,377 +1,144 @@
 <template>
-  <div class="top-bar-wrapper" style="--wails-draggable: drag">
-    <div class="top-bar">
-      <div class="bar-left" style="--wails-draggable: no-drag">
-        <div class="logo">Q</div>
-        <div class="scene-pill">
-          <Icon name="camera" :size="14" />
-          <span>截图解题</span>
+  <header class="top">
+    <button class="brand" @click="ws.viewingHome=true" title="回到首页">
+      <span class="logo">Q</span>Q-Solver
+    </button>
+    <nav v-if="solution.history.length">
+      <button :class="{selected:ws.home}" @click="ws.viewingHome=true">首页</button>
+      <button :class="{selected:!ws.home}" @click="ws.showAnswers">解题记录 · {{ solution.history.length }}</button>
+    </nav>
+    <div class="space"></div>
+    <span v-if="ui.isClickThrough" class="through">鼠标穿透 · {{ prefs.shortcuts.clickthrough?.keyName || 'F10' }}</span>
+    <button class="stop" v-if="solution.running && !ws.home" @click="ws.cancel">停止解题</button>
+    <div class="monitor" ref="monitor" :data-tone="ws.status.tone">
+      <button class="signal" :aria-expanded="expanded" aria-controls="run-details" :aria-label="'查看运行状态，'+ws.status.text" title="查看运行状态"
+        @click="expanded=!expanded">
+        <i></i><span role="status">{{ ws.status.text }}</span>
+        <span v-if="solution.running" class="timer">{{ time }}</span>
+        <Icon :name="expanded?'chevron-up':'chevron-down'" :size="13"/>
+      </button>
+
+      <section id="run-details" v-if="expanded">
+        <header><b>运行状态</b><button aria-label="关闭运行状态" @click="expanded=false"><Icon name="x" :size="16"/></button></header>
+        <div class="summary">
+          <strong><i></i>{{ ws.status.text }}</strong>
+          <p v-if="prefs.loadFailed">暂时无法读取本机设置，请重新加载。</p>
+          <p v-else-if="!prefs.loaded">正在读取本机设置…</p>
+          <p v-else-if="prefs.setupTab">{{ prefs.setupTab==='api'?'选择供应商并填写接口信息。':'选择支持图片输入的模型并保存。' }}</p>
+          <p v-else-if="ws.shots.length">截图暂存在本机，确认后再发送。</p>
+          <p v-else-if="run?.error" class="problem">{{ run.error }}</p>
+          <p v-else-if="!run">已保存接口信息，可在模型管理中测试图片识别。</p>
+          <p v-if="run">{{ solution.running?'本次':'上次' }}解题 · 第 {{ run.attempt }} 个接口 · {{ time }}</p>
+          <p v-if="run">{{ run.name }} · {{ run.model }}</p>
         </div>
-      </div>
-
-      <div class="bar-right" style="--wails-draggable: no-drag">
-        <div class="shortcuts-hint">
-          <kbd>{{ settingsStore.solveShortcut }}</kbd>
-          <kbd>{{ settingsStore.sendShortcut }}</kbd>
-          <kbd>{{ settingsStore.toggleShortcut }}</kbd>
-        </div>
-
-        <div class="bar-divider" />
-
-        <button class="bar-btn" ref="statusBtnRef" @click="toggleStatusPanel" :title="'状态: ' + settingsStore.statusText">
-          <span class="status-dot" :class="statusClass"></span>
-        </button>
-
-        <div class="bar-divider" />
-
-        <ThemeToggle />
-
-        <button class="bar-btn" @click="$emit('openSettings')" title="设置"
-          @mouseenter="showSettingsTooltip" @mouseleave="showSettingsTip = false" ref="settingsBtnRef">
-          <Icon name="settings" :size="15" />
-        </button>
-
-        <button class="bar-btn bar-btn-quit" @click="ui.quit" title="退出">
-          <Icon name="power" :size="15" />
-        </button>
-      </div>
+        <dl v-if="prefs.loaded">
+          <dt>首选接口</dt><dd>{{ ws.provider }}</dd>
+          <dt>地址</dt><dd>{{ prefs.settings.baseURL || '未填写' }}</dd>
+          <dt>模型</dt><dd>{{ prefs.settings.model || '未选择' }}</dd>
+          <dt>备用接口</dt><dd>{{ ws.backups }} 个{{ prefs.settings.useResume?'（已过滤未授权接口）':'' }}</dd>
+          <dt>简历内容</dt><dd>{{ prefs.settings.useResume?'发送时附带':'不附带' }}</dd>
+          <dt>隐藏 / 显示</dt><dd>{{ prefs.toggleShortcut }}</dd>
+        </dl>
+        <footer>
+          <button v-if="prefs.loadFailed" @click="prefs.loadSettings">重新加载</button>
+          <template v-else-if="prefs.loaded">
+            <button @click="open('profiles')">接口顺序</button>
+            <button class="accent" @click="open(prefs.setupTab || 'model')">{{ prefs.setupTab === 'api' ? '配置接口' : '模型管理' }}</button>
+          </template>
+        </footer>
+      </section>
     </div>
-  </div>
-
-  <Teleport to="body">
-    <Transition name="panel-fade">
-      <div class="status-panel" v-if="showStatusPanel" :style="panelStyle" @click.stop>
-        <div class="sp-header">
-          <span class="sp-title">运行状态</span>
-          <button class="sp-close" @click="showStatusPanel = false">
-            <Icon name="x" :size="14" />
-          </button>
-        </div>
-        <div class="sp-body">
-          <div class="sp-row">
-            <span class="sp-label">API Key</span>
-            <span class="sp-value" :class="settingsStore.settings.apiKey ? 'ok' : 'warn'">
-              {{ settingsStore.settings.apiKey ? '已配置' : '未配置' }}
-            </span>
-          </div>
-          <div class="sp-row">
-            <span class="sp-label">Base URL</span>
-            <span class="sp-value model">{{ settingsStore.settings.baseURL || 'https://api.openai.com/v1' }}</span>
-          </div>
-          <div class="sp-row">
-            <span class="sp-label">使用模型</span>
-            <span class="sp-value model">{{ settingsStore.settings.model || '未设置' }}</span>
-          </div>
-          <div class="sp-row">
-            <span class="sp-label">隐身模式</span>
-            <span class="sp-value" :class="ui.isStealthMode ? 'ok' : 'err'">{{ ui.isStealthMode ? '已开启' : '已关闭' }}</span>
-          </div>
-        </div>
-      </div>
-    </Transition>
-
-    <div class="settings-tooltip" v-if="showSettingsTip" :style="settingsTooltipStyle">
-      <Icon name="alert-triangle" :size="13" class="tooltip-icon" />
-      <span>打开设置会获取焦点，录屏期间请避免操作</span>
+    <div class="tools">
+      <ThemeToggle/>
+      <button class="tool" @click="open(prefs.setupTab || 'api')" title="设置"><Icon name="settings" :size="17"/>设置</button>
+      <button class="tool exit" title="退出" @click="ui.quit"><Icon name="power" :size="17"/></button>
     </div>
-  </Teleport>
+  </header>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useUIStore } from '../stores/ui'
 import { useSettingsStore } from '../stores/settings'
+import { useSolutionStore } from '../stores/solution'
+import { useWorkspaceStore } from '../stores/workspace'
 import Icon from './Icon.vue'
 import ThemeToggle from './ThemeToggle.vue'
 
-defineEmits(['openSettings'])
-
+const ws = useWorkspaceStore()
+const prefs = useSettingsStore()
+const solution = useSolutionStore()
 const ui = useUIStore()
-const settingsStore = useSettingsStore()
-
-const statusClass = computed(() => {
-  const text = settingsStore.statusText || ''
-  if (text === '已连接' || text === '就绪' || text === '解题完成' || text.includes('思考') || text.includes('复制')) return 'connected'
-  if (text.includes('未配置')) return 'unconfigured'
-  if (text.includes('无效') || text.includes('Key')) return 'invalid-key'
-  if (text.includes('失败') || text.includes('出错')) return 'disconnected'
-  return 'unconfigured'
+const monitor = ref(null)
+const expanded = ref(false)
+const run = computed(() => ws.lastRun)
+const now = ref(Date.now())
+const time = computed(() => {
+  if (!run.value) return ''
+  const ms = (run.value.ended || now.value) - run.value.start
+  return (Math.max(0,ms)/1000).toFixed(run.value.ended ? 1 : 0) + ' 秒'
 })
-
-const showStatusPanel = ref(false)
-const statusBtnRef = ref(null)
-const panelStyle = reactive({ top: '0px', left: '0px' })
-
-function toggleStatusPanel() {
-  if (showStatusPanel.value) {
-    showStatusPanel.value = false
-    return
-  }
-  if (statusBtnRef.value) {
-    const rect = statusBtnRef.value.getBoundingClientRect()
-    panelStyle.top = `${rect.bottom + 8}px`
-    const pw = 280
-    let left = rect.left + rect.width / 2 - pw / 2
-    if (left + pw > window.innerWidth - 10) left = window.innerWidth - pw - 10
-    if (left < 10) left = 10
-    panelStyle.left = `${left}px`
-    showStatusPanel.value = true
-  }
+watch(() => solution.running, (running, _, clean) => {
+  if (!running) return
+  now.value = Date.now()
+  const id = setInterval(() => { now.value = Date.now() }, 1000)
+  clean(() => clearInterval(id))
+})
+function open(tab) {
+  expanded.value = false
+  ws.openTab(tab)
 }
-
-function handleClickOutside(e) {
-  if (showStatusPanel.value && statusBtnRef.value && !statusBtnRef.value.contains(e.target)) {
-    showStatusPanel.value = false
-  }
+watch(() => ui.showSettings, () => { expanded.value = false })
+function dismiss(e) {
+  if (e.type === 'keydown' ? e.key === 'Escape' : !monitor.value?.contains(e.target)) expanded.value = false
 }
-
 onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
+  document.addEventListener('pointerdown', dismiss)
+  document.addEventListener('keydown', dismiss)
 })
-
 onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
+  document.removeEventListener('pointerdown', dismiss)
+  document.removeEventListener('keydown', dismiss)
 })
-
-const showSettingsTip = ref(false)
-const settingsBtnRef = ref(null)
-const settingsTooltipStyle = reactive({ top: '0px', left: '0px' })
-
-function showSettingsTooltip() {
-  if (settingsBtnRef.value) {
-    const rect = settingsBtnRef.value.getBoundingClientRect()
-    settingsTooltipStyle.top = `${rect.bottom + 10}px`
-    const tooltipW = 310
-    const halfW = tooltipW / 2
-    let centerX = rect.left + rect.width / 2
-    if (centerX + halfW > window.innerWidth - 8) {
-      centerX = window.innerWidth - 8 - halfW
-    }
-    if (centerX - halfW < 8) {
-      centerX = 8 + halfW
-    }
-    settingsTooltipStyle.left = `${centerX}px`
-    showSettingsTip.value = true
-  }
-}
 </script>
 
 <style scoped>
-.top-bar-wrapper {
-  align-self: center;
-  padding: 44px var(--sp-4) var(--sp-2);
-  pointer-events: auto;
-  display: flex;
-  justify-content: center;
-  margin-top: calc(-1 * var(--sp-3));
-  user-select: none;
-  width: 100%;
-  position: relative;
-  z-index: 50;
-}
-.top-bar {
-  background: var(--surface-elevated);
-  backdrop-filter: blur(24px);
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  pointer-events: auto;
-  box-shadow: var(--shadow-md), 0 0 0 1px var(--border-subtle);
-  border: 1px solid var(--border-default);
-  transition: border-color var(--duration-base) ease;
-  white-space: nowrap;
-  width: 100%;
-  max-width: 95vw;
-}
-.top-bar:hover { border-color: var(--border-hover); }
-.bar-left {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-.logo {
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-gradient);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 800;
-  color: white;
-  flex-shrink: 0;
-  letter-spacing: -0.5px;
-}
-.scene-pill {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  background: var(--surface-card);
-  border-radius: var(--radius-full);
-  padding: var(--sp-1) var(--sp-2-5);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-}
-.bar-right {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.shortcuts-hint {
-  display: flex;
-  gap: var(--sp-1);
-  align-items: center;
-}
-.shortcuts-hint kbd {
-  padding: 2px 5px;
-  border-radius: var(--radius-xs);
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
-  line-height: 1;
-}
-.bar-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--border-default);
-  margin: 0 var(--sp-1);
-  flex-shrink: 0;
-}
-.bar-btn {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all var(--duration-fast) ease;
-  flex-shrink: 0;
-}
-.bar-btn:hover {
-  background: var(--surface-card-hover);
-  color: var(--text-primary);
-}
-.bar-btn-quit:hover { color: var(--color-error); }
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  transition: all var(--duration-fast) ease;
-}
-.status-dot.connected { background: var(--color-success); box-shadow: 0 0 6px var(--color-success); }
-.status-dot.unconfigured { background: var(--color-warning); box-shadow: 0 0 6px var(--color-warning); }
-.status-dot.invalid-key,
-.status-dot.disconnected { background: var(--color-error); box-shadow: 0 0 6px var(--color-error); }
-.status-panel {
-  position: fixed;
-  width: 280px;
-  background: var(--surface-popover);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
-  backdrop-filter: blur(24px);
-  z-index: var(--z-tooltip);
-  overflow: hidden;
-  pointer-events: auto;
-  transform-origin: top center;
-}
-.sp-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.sp-title { font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-primary); }
-.sp-close {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-xs);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all var(--duration-fast) ease;
-}
-.sp-close:hover { background: var(--surface-card-hover); color: var(--text-primary); }
-.sp-body { padding: var(--sp-2) var(--sp-4) var(--sp-3); }
-.sp-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--sp-2) 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.sp-row:last-child { border-bottom: none; }
-.sp-label { font-size: var(--text-xs); color: var(--text-muted); }
-.sp-value {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  color: var(--text-primary);
-}
-.sp-value.ok { color: var(--color-success); }
-.sp-value.warn { color: var(--color-warning); }
-.sp-value.err { color: var(--color-error); }
-.sp-value.model { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
-.panel-fade-enter-active { transition: all 0.2s var(--ease-out); }
-.panel-fade-leave-active { transition: all 0.15s ease-in; pointer-events: none; }
-.panel-fade-enter-from, .panel-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-8px) scale(0.96);
-}
-.settings-tooltip {
-  position: fixed;
-  transform: translateX(-50%);
-  background: var(--surface-popover);
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-md);
-  padding: var(--sp-2) var(--sp-3);
-  z-index: var(--z-tooltip);
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(16px);
-  pointer-events: none;
-  animation: tooltipIn 0.2s var(--ease-out);
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1-5);
-  font-size: var(--text-xs);
-  color: var(--color-warning);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
-  max-width: calc(100vw - 16px);
-}
-.settings-tooltip::before {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 0 5px 5px 5px;
-  border-style: solid;
-  border-color: transparent transparent var(--warning-border) transparent;
-}
-.tooltip-icon { flex-shrink: 0; }
-@keyframes tooltipIn {
-  from { opacity: 0; transform: translate(-50%, -4px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
+.top {--wails-draggable:drag;display:flex;align-items:center;position:relative;z-index:50;pointer-events:auto;
+  margin:0 12px 12px;padding:18px 4px 15px;gap:18px;border-bottom:1px solid var(--border-default);font-size:13px;white-space:nowrap}
+button,.monitor,.tools {--wails-draggable:no-drag}
+button,.tools,.signal,.summary strong,nav,header,footer {display:flex;align-items:center;gap:7px}
+button {font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:8px;justify-content:center}
+button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.brand {font-size:19px;letter-spacing:-.7px;gap:10px;font-weight:700}
+.logo {display:grid;place-items:center;width:33px;height:33px;border-radius:11px;font-size:22px;line-height:1;color:white;background:linear-gradient(140deg,#8d83ff,#5146e5 78%);box-shadow:0 3px 9px #5247de30,inset 0 1px 2px #ffffff60;font-weight:800;padding-bottom:2px}
+nav,.tools {color:var(--text-secondary);gap:4px}
+.tools {border-left:1px solid var(--border-default);padding-left:12px}
+nav button,.tool {padding:7px 9px}
+nav .selected {background:var(--accent-muted);color:var(--home-accent);font-weight:600}
+button:not(.brand):hover {background:var(--surface-card-hover)}
+.exit:hover {color:var(--color-error)}
+.space {flex:1}
+.stop {padding:5px 9px;border:1px solid var(--border-default);font-size:12px}
+.through {font-size:12px;color:var(--text-secondary)}
+.monitor {position:relative;--signal:var(--text-secondary)}
+.monitor[data-tone=ready] {--signal:var(--color-success)}
+.monitor[data-tone=error] {--signal:var(--color-error)}
+.monitor[data-tone=warn] {--signal:var(--color-warning)}
+.monitor[data-tone=progress] {--signal:var(--home-accent)}
+.signal {padding:6px 10px 6px 13px;gap:9px;background:var(--surface-elevated);border:1px solid var(--border-default);border-radius:20px;font-size:12px;box-shadow:var(--shadow-sm)}
+.timer {color:var(--text-secondary);font-variant-numeric:tabular-nums}
+i {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 3px color-mix(in srgb,var(--signal) 13%,transparent)}
+section {white-space:normal;position:absolute;right:0;top:calc(100% + 10px);background:var(--surface-popover);box-shadow:var(--shadow-xl);border:1px solid var(--border-default);border-radius:16px;padding:18px;width:342px;font-size:13px}
+section header {justify-content:space-between;font-size:15px;margin-bottom:13px}
+section header button {width:24px;height:24px}
+.summary {background:var(--surface-card);padding:12px 14px;border-radius:10px}
+.summary strong {gap:10px}
+p {margin-top:5px;font-size:12px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
+.problem {max-height:74px;overflow:auto;user-select:text}
+dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:16px 0}
+dt {color:var(--text-secondary)}
+dd {overflow-wrap:anywhere;text-align:right;max-height:60px;overflow:auto;user-select:text}
+footer button {flex:1;background:var(--surface-card);padding:8px;border:1px solid var(--border-default)}
+footer .accent {color:var(--home-accent);background:var(--accent-muted);border-color:var(--accent-border)}
+@media(max-width:900px){.top {gap:10px;margin-inline:6px}.through{font-size:11px}.brand{font-size:17px}.top:has(.stop) .through {display:none}}
 </style>
