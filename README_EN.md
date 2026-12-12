@@ -2,6 +2,7 @@
   <img src="assets/overview.svg" width="100%" alt="Q-Solver · Capture a question. Follow the reasoning." />
   <p><a href="README.md">简体中文</a> · <strong>English</strong></p>
   <p>
+    <a href="https://github.com/jym66/Q-solver/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/jym66/Q-solver?style=flat-square&amp;color=ffcb6b" /></a>
     <a href="https://github.com/jym66/Q-solver/releases/tag/v1.0.2"><img alt="Release v1.0.2" src="https://img.shields.io/badge/release-v1.0.2-6554dc?style=flat-square" /></a>
     <a href="https://github.com/jym66/Q-solver/actions/workflows/release.yml"><img alt="Release workflow" src="https://img.shields.io/github/actions/workflow/status/jym66/Q-solver/release.yml?style=flat-square&amp;label=build" /></a>
     <a href="LICENSE"><img alt="CC BY-NC 4.0" src="https://img.shields.io/badge/license-CC%20BY--NC%204.0-187b79?style=flat-square" /></a>
@@ -12,11 +13,22 @@
 
 Capture a problem, a diagram and your own attempt in one request. Q-Solver streams the answer in a floating window, with formatted equations and code. Bring your own API key or run a vision model locally.
 
+**Stealth mode** keeps the floating window on top while you work. Use click-through to interact with the app underneath, or hide the window entirely.
+
+> [!IMPORTANT]
+> This project is licensed under [CC BY-NC 4.0](LICENSE) for personal, non-commercial learning and research only.
+
 | Windows · x64 | macOS · Apple Silicon | macOS · Intel |
 | :---: | :---: | :---: |
 | [**Download EXE**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-windows-amd64.exe) | [**Download ZIP · arm64**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-macos-arm64.zip) | [**Download ZIP · amd64**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-macos-amd64.zip) |
 
 On Windows, run the downloaded executable. On macOS, unzip the app, move it to Applications and grant Screen Recording access under Privacy & Security when prompted.
+
+## Stealth mode and window controls
+
+- **Screen sharing** · On startup, Q-Solver asks the system to exclude its floating window from captures while keeping it visible on your desktop. Support varies by OS and capture tool. Check the shared preview before relying on it.
+- **Hide locally** · Press `F9` on Windows or `⌘ 2` on macOS to hide the entire window. The app keeps running. Press again to restore it.
+- **Click-through** · Press `F10` or `⌘ 3` to pass clicks to the app underneath. Press again to interact with Q-Solver.
 
 ## Solve your first problem
 
@@ -61,7 +73,7 @@ For example, put a local vision model first and a cloud account second. Saving t
 > [!WARNING]
 > With an empty queue, **Ctrl J** or **⌘ J** immediately captures and sends the screen area. Use the capture shortcut first to review what you share.
 
-The app keeps running while hidden. Previous and next cycle through the current session. On Windows, customize shortcuts in **通用设置**.
+Previous and next cycle through the current session. On Windows, customize shortcuts in **通用设置**.
 
 ## Personalize your setup
 
@@ -104,7 +116,13 @@ From the project root, run `go test ./...` and `node --test frontend/history.tes
 
 </details>
 
-[Real-time audio research (Chinese)](docs/realtime-audio.md) covers system audio input and text responses. Version 1.0.2 does not listen to system audio.
+## Star History
+
+<div align="center">
+  <a href="https://star-history.com/#jym66/Q-solver&Date">
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=jym66/Q-solver&type=Date" />
+  </a>
+</div>
 
 ---
 

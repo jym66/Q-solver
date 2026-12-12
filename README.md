@@ -2,6 +2,7 @@
   <img src="assets/overview.svg" width="100%" alt="Q-Solver · 截图解题，分步讲解，随时回看。" />
   <p><strong>简体中文</strong> · <a href="README_EN.md">English</a></p>
   <p>
+    <a href="https://github.com/jym66/Q-solver/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/jym66/Q-solver?style=flat-square&amp;color=ffcb6b" /></a>
     <a href="https://github.com/jym66/Q-solver/releases/tag/v1.0.2"><img alt="Release v1.0.2" src="https://img.shields.io/badge/release-v1.0.2-6554dc?style=flat-square" /></a>
     <a href="https://github.com/jym66/Q-solver/actions/workflows/release.yml"><img alt="Release workflow" src="https://img.shields.io/github/actions/workflow/status/jym66/Q-solver/release.yml?style=flat-square&amp;label=build" /></a>
     <a href="LICENSE"><img alt="CC BY-NC 4.0" src="https://img.shields.io/badge/license-CC%20BY--NC%204.0-187b79?style=flat-square" /></a>
@@ -12,11 +13,22 @@
 
 把题目、配图和自己的解答一起截下来，让模型讲解思路，或帮你找出第一处错误。Q-Solver 在桌面浮窗里逐步显示回答，支持数学公式和代码。你可以使用自己的 API Key，也可以连接本机的视觉模型。
 
+**隐身模式**支持浮窗置顶、鼠标穿透和录屏保护。需要暂时收起浮窗时，按一次快捷键就能让它从本机桌面消失。
+
+> [!IMPORTANT]
+> **使用声明**　本项目采用 **CC BY-NC 4.0** 许可公开源码，仅供非商业个人学习与研究使用。
+
 | Windows · x64 | macOS · Apple Silicon | macOS · Intel |
 | :---: | :---: | :---: |
 | [**下载 EXE**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-windows-amd64.exe) | [**下载 ZIP · arm64**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-macos-arm64.zip) | [**下载 ZIP · amd64**](https://github.com/jym66/Q-solver/releases/download/v1.0.2/q-solver-macos-amd64.zip) |
 
 Windows 下载后直接运行。macOS 解压后将应用移入「应用程序」，首次截图时请在「隐私与安全性」中允许屏幕录制。
+
+## 隐身模式与浮窗控制
+
+- **共享屏幕时保留本地浮窗**　启动后，应用会尝试让系统在截图、录屏和屏幕共享中排除浮窗，本机桌面仍可看到回答。实际效果取决于系统版本和采集软件，请先检查共享预览。
+- **让本机桌面也看不到浮窗**　Windows 按 `F9`，macOS 按 `⌘ 2`，整个窗口立即隐藏，程序继续运行。再按一次恢复。
+- **透过浮窗操作下方应用**　按 `F10` 或 `⌘ 3` 开启鼠标穿透，浮窗保持可见，点击会落在下方应用。再次按键即可恢复浮窗交互。
 
 ## 第一次解题
 
@@ -59,7 +71,7 @@ Windows 下载后直接运行。macOS 解压后将应用移入「应用程序」
 > [!WARNING]
 > 没有待发截图时，按 **Ctrl J** 或 **⌘ J** 会立即截图并发送。想先检查屏幕内容，请先用截图键。
 
-隐藏窗口后程序仍在运行。上一题和下一题会在本次运行的记录中循环切换。Windows 可在「通用设置」中重新录制快捷键。
+上一题和下一题会在本次运行的记录中循环切换。Windows 可在「通用设置」中重新录制快捷键。
 
 ## 按你的习惯调整
 
@@ -102,7 +114,13 @@ wails dev
 
 </details>
 
-[实时语音方案调研](docs/realtime-audio.md) 讨论了扬声器音频输入与文本回答的可行性。v1.0.2 未集成音频监听。
+## Star History
+
+<div align="center">
+  <a href="https://star-history.com/#jym66/Q-solver&Date">
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=jym66/Q-solver&type=Date" />
+  </a>
+</div>
 
 ---
 
