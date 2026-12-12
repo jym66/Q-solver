@@ -1,9 +1,6 @@
 name: Update Model Capabilities
 
 on:
-  schedule:
-    # 每天 UTC 时间 00:00 运行 (北京时间 08:00)
-    - cron: '0 0 * * *'
   workflow_dispatch:  # 支持手动触发
 
 jobs:
